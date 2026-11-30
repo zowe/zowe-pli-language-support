@@ -12,13 +12,12 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration use before declare.
- */
+// implicit-read-before-assignment.ts covers the unset warning for an implicitly declared A.
+
 // @compiler: true
 // @wrap: main
-//// PUT LIST(<|1><|2:A|>);
-//// <|1:A|> = 123;
+//// DCL <|1:A|> FIXED BIN(31) INIT(0);
+//// PUT LIST(<|1>A);
+//// <|1>A = 123;
 
-verify.expectExclusiveErrorCodesAt(2, code.Warning.IBM1085I);
 linker.expectLinks();

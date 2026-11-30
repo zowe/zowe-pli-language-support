@@ -15,7 +15,11 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL Y CHAR(1) INIT('Y');
 //// %DECLARE A CHAR INIT('Y');
 //// PUT LIST(A);
 
-preprocessor.expectTokens("PUT LIST(Y);");
+preprocessor.expectTokens(`
+  DCL Y CHAR(1) INIT('Y');
+  PUT LIST(Y);
+`);

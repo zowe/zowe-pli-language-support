@@ -15,10 +15,14 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31);
 //// %DECLARE A CHARACTER, B FIXED, C FIXED;
 //// %A = 'B+C';
 //// %B = 2;
 //// %C = 3;
 //// X = A;
 
-preprocessor.expectTokens("X = 2 + 3;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31);
+  X = 2 + 3;
+`);

@@ -21,11 +21,13 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL I FIXED BIN(31) INIT(0);
 //// %DO I = 1 TO 2;
 ////   PUT LIST(I);
 //// %END;
 
 preprocessor.expectTokens(`
+  DCL I FIXED BIN(31) INIT(0);
   PUT LIST(I);
   PUT LIST(I);
 `);

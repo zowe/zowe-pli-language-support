@@ -17,9 +17,6 @@
  */
 // @compiler: true
 // @wrap: main
-//// DCL ARRAY_ENTRY;
-//// DCL TWO_DIM_TABLE_ENTRY;
-//// DCL TYPE#;
 //// DCL 1  <|1:TWO_DIM_TABLE|>,
 ////        2  <|2:TWO_DIM_TABLE_ENTRY|>          CHAR(32);
 //// DCL 1  TABLE_WITH_ARRAY,
@@ -29,9 +26,6 @@
 ////        2  NON_ARRAY_ENTRY,
 ////           3  NAME                          CHAR(32) VARYING,
 ////           3  <|4:TYPE#|>                     CHAR(8);
-//// DCL ARRAY_ENTRY;
-//// DCL TWO_DIM_TABLE_ENTRY;
-//// DCL TYPE#;
 //// PUT LIST(<|1>TWO_DIM_TABLE);
 //// PUT LIST(TWO_DIM_TABLE.<|2>TWO_DIM_TABLE_ENTRY);
 //// PUT LIST(TABLE_WITH_ARRAY.ARRAY_ENTRY(0).<|3>TYPE#);

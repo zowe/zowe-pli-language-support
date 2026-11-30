@@ -15,7 +15,11 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL (X,Y) FIXED BIN(31);
 //// %IF 1 %THEN DO; X = 1; %END;
 //// %ELSE DO; Y = 1; %END;
 
-preprocessor.expectTokens("X = 1;");
+preprocessor.expectTokens(`
+  DCL (X,Y) FIXED BIN(31);
+  X = 1;
+`);

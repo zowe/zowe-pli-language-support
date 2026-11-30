@@ -26,7 +26,6 @@
 ////  PUT LIST(<|2>ABC);
 //// END OUTER;
 ////
-//// DCL ABC CHAR(8);
 //// PUT LIST(<|1>ABC);
 
 linker.expectLinks();

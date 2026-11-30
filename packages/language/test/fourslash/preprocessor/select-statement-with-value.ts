@@ -15,6 +15,7 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL (X,Y,Z) FIXED BIN(31);
 //// %VAR = 42;
 //// %SELECT (VAR);
 //// %WHEN (21) DO; X = 1; %END;
@@ -22,4 +23,7 @@
 //// %OTHERWISE DO; Z = 1; %END;
 //// %END;
 
-preprocessor.expectTokens("Y = 1;");
+preprocessor.expectTokens(`
+  DCL (X,Y,Z) FIXED BIN(31);
+  Y = 1;
+`);

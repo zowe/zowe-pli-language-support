@@ -19,7 +19,7 @@
 // @wrap: main
 //// DCL
 ////   1 A,
-////     (2 <|1:B|>);
+////     (2 <|1:B|>) FIXED BIN(31) INIT(0);
 //// PUT LIST(A.<|1>B);
 
 linker.expectLinks();

@@ -12,14 +12,13 @@
 
 /// <reference path="../framework.ts" />
 
-// A host variable counts as being *before* the statement generated from its EXEC
-// statement: used before the implicit declaration's first assignment, it still gets the
-// IBM1085I "may be unset" warning.
+// The warning for an implicit SQL host variable is covered in implicit-host-variable-unset.ts.
 
 // @compiler: true
 // @wrap: main
-//// EXEC SQL SELECT 1 INTO :<|1><|2:Z|> FROM T;
-//// <|1:Z|> = 123;
+//// DCL <|1:Z|> FIXED BIN(31);
+//// EXEC SQL INCLUDE SQLCA;
+//// EXEC SQL SELECT 1 INTO :<|1>Z FROM T;
+//// <|1>Z = 123;
 
-verify.expectExclusiveErrorCodesAt(2, code.Warning.IBM1085I);
 linker.expectLinks();
