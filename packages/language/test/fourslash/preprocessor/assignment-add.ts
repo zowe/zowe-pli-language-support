@@ -15,9 +15,13 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31);
 //// %DCL A FIXED;
 //// %A = 5;
 //// %A += 8;
 //// X = A;
 
-preprocessor.expectTokens("X = 13;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31);
+  X = 13;
+`);

@@ -20,8 +20,12 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL A FIXED BIN(31) INIT(0);
 //// %DECLARE V CHARACTER;
 //// %V = 'PUT LIST(A';
 //// V);
 
-preprocessor.expectTokens("PUT LIST(A);");
+preprocessor.expectTokens(`
+  DCL A FIXED BIN(31) INIT(0);
+  PUT LIST(A);
+`);

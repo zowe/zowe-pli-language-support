@@ -18,6 +18,7 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31);
 //// %DCL VAR FIXED;
 //// %VAR = 0;
 //// %outer: DO FOREVER;
@@ -30,4 +31,7 @@
 //// %END;
 //// X = VAR;
 
-preprocessor.expectTokens(" X = 1;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31);
+  X = 1;
+`);

@@ -12,12 +12,13 @@
 
 /// <reference path="../framework.ts" />
 
+// undeclared-structure-members.ts checks these assignments against incomplete declarations.
+
 // @compiler: true
 // @wrap: main
-//// DCL A FIXED BIN;
-//// DCL 1 X, 2 Y FIXED BIN;
-//// <|A.B|> = 1;
-//// <|X.Y.Z.W|> = 1;
+//// DCL 1 A, 2 <|1:B|> FIXED BIN;
+//// DCL 1 X, 2 Y, 3 Z, 4 <|2:W|> FIXED BIN;
+//// A.<|1>B = 1;
+//// X.Y.Z.<|2>W = 1;
 
-verify.expectExclusiveDiagnosticsAt("A.B", code.Severe.IBM1623I);
-verify.expectExclusiveDiagnosticsAt("X.Y.Z.W", code.Severe.IBM1623I);
+linker.expectLinks();

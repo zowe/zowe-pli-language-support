@@ -12,11 +12,11 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration qualified disallowed.
- */
+// undeclared-qualified-name.ts checks the diagnostic for the same assignment without a declaration.
+
 // @compiler: true
 // @wrap: main
-//// <|A.B|> = 1;
+//// DCL 1 A, 2 <|1:B|> FIXED BIN(31);
+//// A.<|1>B = 1;
 
-verify.expectExclusiveDiagnosticsAt("A.B", code.Severe.IBM1623I);
+linker.expectLinks();

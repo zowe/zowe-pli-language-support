@@ -15,6 +15,7 @@
 // @compiler: true
 // @wrap: main
 // @wrapTokens
+//// DCL X CHAR(6);
 //// %DECLARE A(3, 2) CHARACTER;
 //// %A(1, 1) = 'A';
 //// %A(2, 1) = 'B';
@@ -24,6 +25,10 @@
 //// %A(3, 2) = 'F';
 //// %DECLARE Y CHAR;
 //// %Y = A(1, 1) || A(2, 1) || A(3, 1) || A(1, 2) || A(2, 2) || A(3, 2);
+//// %Y = '''' || Y || '''';
 //// X = Y;
 
-preprocessor.expectTokens(" X = ABCDEF;");
+preprocessor.expectTokens(`
+  DCL X CHAR(6);
+  X = 'ABCDEF';
+`);
