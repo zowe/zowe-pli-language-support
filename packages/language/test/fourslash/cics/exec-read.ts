@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// READ accepts a record identifier with either a destination area or a returned
+// pointer, including forms that specify read consistency.
 // @compiler: true
+// @filename: execread.pli
 // @wrap: main
 //// DCL FILENAME CHAR(8) INITIAL('FILE');
 //// DCL SYSTEMNAME CHAR(4) INITIAL('SYS');

@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// SEND CONTROL accepts cursor positioning, screen erasure, and combined terminal
+// controls such as PRINT, FREEKB, and ALARM.
 // @compiler: true
+// @filename: sendctrl.pli
 // @wrap: main
 //// DCL POS FIXED BIN(15) INITIAL(0);
 //// DCL NAME CHAR(2) INITIAL('NA');

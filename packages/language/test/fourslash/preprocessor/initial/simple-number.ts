@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// Initializing the fixed macro variable A to 42 substitutes that numeric literal into
+// PUT LIST(A).
 // @compiler: true
+// @filename: simpnum.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A FIXED INIT(42);

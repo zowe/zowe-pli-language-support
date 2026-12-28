@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// On rescanning A's replacement text B+C, the preprocessor expands both macro
+// variables and emits the expression 2 + 3.
 // @compiler: true
+// @filename: rescn2x.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31);

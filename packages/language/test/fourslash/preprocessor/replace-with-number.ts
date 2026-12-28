@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The WITH form of %REPLACE substitutes 5 for X in FIXED BIN(X), giving the generated
+// declaration a precision of 5.
 // @compiler: true
+// @filename: repwnum.pli
 // @wrap: main
 // @wrapTokens
 //// %REPLACE X WITH 5;

@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The macro evaluates 4 * 10 + 2 inside INIT and substitutes its result of 42 into the
+// PUT statement.
 // @compiler: true
+// @filename: exprnum.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A FIXED INIT(4 * 10 + 2);

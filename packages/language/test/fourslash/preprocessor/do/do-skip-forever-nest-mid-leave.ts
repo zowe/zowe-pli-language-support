@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * Do skip forever nested with intermediate leave.
- */
+// The outer loop increments VAR once, then skips the inner loop's increment and exits
+// with X set to 1.
 // @compiler: true
+// @filename: skfnmid.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31);

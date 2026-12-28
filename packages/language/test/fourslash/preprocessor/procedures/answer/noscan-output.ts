@@ -12,7 +12,10 @@
 
 /// <reference path="../../../framework.ts" />
 
+// ANSWER NOSCAN emits the identifier VAL in the assignment even though the active
+// macro variable of the same name holds 100.
 // @compiler: true
+// @filename: noscnout.pli
 //// %DCL VAL FIXED;
 //// %VAL = 100;
 //// %DEACTIVATE VAL;

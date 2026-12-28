@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The two-word %GO TO returns to the loop label while A is nonzero, so the only
+// emitted statement is PUT LIST(0).
 // @compiler: true
+// @filename: dogotolp.pli
 // @wrap: main
 // @wrapTokens
 //// %declare A fixed;

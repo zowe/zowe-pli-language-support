@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// Macro division groups from the left, so 100 / 5 / 2 evaluates to 10 and the
+// generated program contains PUT LIST(10).
 // @compiler: true
+// @filename: divleft.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

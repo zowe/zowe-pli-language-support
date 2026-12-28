@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// HANDLE ABEND accepts a program name for the handler and the CANCEL and RESET forms
+// for changing abend handling.
 // @compiler: true
+// @filename: hndlabnd.pli
 // @wrap: main
 //// EXEC CICS HANDLE ABEND;
 //// EXEC CICS HANDLE ABEND CANCEL;

@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// A one-word %GOTO inside a skipped group produces no jump back to the label and emits
+// no declaration.
 // @compiler: true
+// @filename: skgoto.pli
 // @wrap: main
 // @wrapTokens
 //// %declare A fixed;

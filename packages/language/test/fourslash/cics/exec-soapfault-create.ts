@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// SOAPFAULT CREATE accepts a fault string with an explicit fault code or a keyword
+// identifying the client, server, sender, or receiver.
 // @compiler: true
+// @filename: soapfcrt.pli
 // @wrap: main
 //// DCL CODE FIXED BIN(31) INITIAL(0);
 //// DCL LEN FIXED BIN(31) INITIAL(0);

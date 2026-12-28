@@ -11,6 +11,7 @@
  */
 
 import { CICSPreprocessor } from "preprocessor-cics";
+import { Db2SqlPreprocessor } from "preprocessor-db2";
 import { PliLanguageName } from "../src/language-server/types";
 
 export interface ListFilePosition {
@@ -48,6 +49,7 @@ export interface FileTableEntry {
 }
 
 export interface ParsedListFile {
+  components: { name: string; rc: number; total: number; suppressed: number }[];
   compilerSource: CompilerSourceLine[];
   xrefTable: XrefEntry[];
   compilerMessages: CompilerMessage[];
@@ -79,13 +81,16 @@ type Section =
   | "macroMessages"
   | "fileTable"
   | "unreferencedIdentifiers"
-  | "cicsMessages";
+  | "cicsMessages"
+  | "sqlMessages"
+  | "components";
 
 /**
  * Parses an IBM Enterprise PL/I compiler .list file.
  */
 export function parseListFile(content: string): ParsedListFile {
   const result: ParsedListFile = {
+    components: [],
     compilerSource: [],
     xrefTable: [],
     compilerMessages: [],
@@ -148,17 +153,35 @@ export function parseListFile(content: string): ParsedListFile {
       skipNextLine = true;
       continue;
     }
-    // Component summary / end-of-compilation – stop collecting.
-    if (
-      trimmed.startsWith("Component ") ||
-      trimmed.startsWith("End of compilation")
-    ) {
+    if (/^SQL(?: \(Built:\d+\))? Preprocessor Messages$/.test(trimmed)) {
+      section = "sqlMessages";
+      skipNextLine = true;
+      continue;
+    }
+    if (/^Component\s+Return Code\b/.test(trimmed)) {
+      section = "components";
+      continue;
+    }
+    if (trimmed.startsWith("End of compilation")) {
       section = "none";
       continue;
     }
 
     // --- Content parsing per section ---
     switch (section) {
+      case "components": {
+        const row = trimmed.match(/^(\S+)\s+(\d+)\s+(\d+)\s*\/\s*(\d+)\b/);
+        if (row) {
+          const [, name, rc, total, suppressed] = row;
+          result.components.push({
+            name,
+            rc: Number(rc),
+            total: Number(total),
+            suppressed: Number(suppressed),
+          });
+        }
+        break;
+      }
       case "compilerSource": {
         const m = line.match(/^\s+(\d+\.\d+)\s*(.*)/);
         if (m) {
@@ -204,10 +227,15 @@ export function parseListFile(content: string): ParsedListFile {
       }
 
       case "cicsMessages":
+      case "sqlMessages":
       case "compilerMessages":
       case "macroMessages": {
         const source =
-          section === "cicsMessages" ? CICSPreprocessor.Name : PliLanguageName;
+          section === "cicsMessages"
+            ? CICSPreprocessor.Name
+            : section === "sqlMessages"
+              ? Db2SqlPreprocessor.Name
+              : PliLanguageName;
         // Format: {IBM<code>} {severity}  {line.file}  {description}
         const m = line.match(/^\s*(IBM\w+)\s+([IWESUL])\s+(\d+\.\d+)\s+(.*)/);
         if (m) {

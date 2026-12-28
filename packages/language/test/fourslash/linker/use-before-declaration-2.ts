@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Must handle use before declaration (variant)
- */
-
+// Both PUT statements resolve A to the same declaration, including the one that
+// appears before DCL A.
 // @compiler: true
+// @filename: usebdcl2.pli
 // @wrap: main
 //// PUT LIST(<|1>A);
 //// DCL <|1:A|> CHAR(8) INIT('A');

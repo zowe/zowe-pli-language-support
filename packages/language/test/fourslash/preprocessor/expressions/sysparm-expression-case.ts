@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// After substituting 26 for POS, the macro evaluates 34 - 26 - 5 from left to right
+// and emits PUT LIST(3).
 // @compiler: true
+// @filename: sysparmc.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO with WHILE condition followed by UNTIL condition
- */
+// With WHILE before UNTIL, the loop emits the running sums 1, 3, 6, 10, and 15,
+// stopping when the sum exceeds 13.
 // @compiler: true
+// @filename: t3whlunt.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL COUNT FIXED;

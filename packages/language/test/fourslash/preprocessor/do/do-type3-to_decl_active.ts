@@ -12,13 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO without explicit loop variable declaration
- *
- * This will implicitly declare an incactive loop variable I (and set it to 1).
- * In this test, we activate the loop variable such that it can be observed.
- */
+// The indexed %DO implicitly declares I as an inactive counter starting at 1.
+// Activating I inside the loop substitutes 1 and 2 into successive PUT statements.
 // @compiler: true
+// @filename: t3todact.pli
 // @wrap: main
 // @wrapTokens
 //// %DO I = 1 TO 2;

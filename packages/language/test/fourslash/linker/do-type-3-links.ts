@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * DO TYPE 3 links to proper var
- */
-
+// In a type 3 DO loop, the control variable in DO I = 0 TO 10 and the I in PUT LIST(I)
+// resolve to the same declaration.
 // @compiler: true
+// @filename: dot3link.pli
 // @wrap: main
 //// DCL <|1:I|> FIXED;
 //// DO <|1>I = 0 TO 10;

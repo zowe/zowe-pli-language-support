@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// A %LEAVE naming the outer loop exits both nested FOREVER loops after their counters
+// have added 1 and 2 to VAR.
 // @compiler: true
+// @filename: dofnwlve.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31);

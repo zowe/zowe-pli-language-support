@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO with UNTIL condition followed by WHILE condition
- */
+// With UNTIL before WHILE, the indexed loop emits five products, ending when the
+// product reaches 120 and exceeds 50.
 // @compiler: true
+// @filename: t3untwhl.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL NUM FIXED;

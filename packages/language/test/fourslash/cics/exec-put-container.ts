@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// PUT CONTAINER accepts source data through FROM and can qualify the destination by
+// activity, process, or channel.
 // @compiler: true
+// @filename: putcont.pli
 // @wrap: main
 //// DCL AREA FIXED INITIAL(0);
 //// DCL AREA2 CHAR(16) INITIAL('0');

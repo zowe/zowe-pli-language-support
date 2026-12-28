@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// A false WHEN condition leaves no matching branch, so OTHERWISE emits the assignment
+// Y = 1.
 // @compiler: true
+// @filename: selother.pli
 // @wrap: main
 // @wrapTokens
 //// DCL (X,Y) FIXED BIN(31);

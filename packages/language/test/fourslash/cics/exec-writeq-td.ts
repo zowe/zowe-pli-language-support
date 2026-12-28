@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// WRITEQ TD accepts a transient data queue and a source buffer, with or without an
+// explicit buffer length.
 // @compiler: true
+// @filename: writeqtd.pli
 // @wrap: main
 //// DCL NAME CHAR(4) INITIAL('NAME');
 //// DCL QAREA FIXED BIN(15) INITIAL(0);

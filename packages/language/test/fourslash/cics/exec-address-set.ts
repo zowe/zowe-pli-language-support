@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The ADDRESS SET form accepts a data area as its SET operand and a PL/I pointer as
+// its USING operand.
 // @compiler: true
+// @filename: exadrset.pli
 // @wrap: main
 //// DCL DATA POINTER;
 //// DCL PTR POINTER;

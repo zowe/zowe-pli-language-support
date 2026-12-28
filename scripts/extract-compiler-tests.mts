@@ -11,18 +11,14 @@
  *
  */
 
-import path from "path";
+import path from "node:path";
+import { extractCompilerTestFiles } from "../packages/language/test/fourslash-harness/extractor";
+import { getJobcardPath } from "./jobcard-paths.mts";
 
-let targetDir = process.argv[2];
+const targetDir = process.argv[2] ?? (await getJobcardPath("GENERATED_SRC"));
 if (!targetDir) {
   console.error("Usage: extract-compiler-tests <target-directory>");
   process.exit(1);
 }
 
-if (!path.isAbsolute(targetDir)) {
-  targetDir = path.resolve(process.cwd(), targetDir);
-}
-
-import { extractCompilerTestFiles } from "../packages/language/test/fourslash-harness/extractor";
-
-await extractCompilerTestFiles(targetDir);
+await extractCompilerTestFiles(path.resolve(targetDir));

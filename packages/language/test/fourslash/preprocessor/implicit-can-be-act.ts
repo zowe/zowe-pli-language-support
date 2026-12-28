@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration can be act.
- */
+// The abbreviated %ACT directive activates the implicitly declared macro A, so the
+// generated declaration uses its value B as the name.
 // @compiler: true
+// @filename: impcbact.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 'B';

@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// Reading rows 1 through 3 from each of two macro array columns produces the
+// six-character literal 'ABCDEF' in the generated assignment.
 // @compiler: true
+// @filename: arrnstdc.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X CHAR(6);

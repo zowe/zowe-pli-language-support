@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration not active.
- */
+// Assigning 'B' to the implicit macro A leaves it inactive, so the generated
+// declaration keeps the identifier A.
 // @compiler: true
+// @filename: impnoact.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 'B';

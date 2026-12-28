@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// WRITEQ accepts transient data and temporary storage queues, including TS forms that
+// name the queue with QUEUE or QNAME.
 // @compiler: true
+// @filename: writeqts.pli
 // @wrap: main
 //// DECLARE QAREA FIXED BIN(15) INIT(0);
 //// DECLARE NAME CHAR(4) INIT('Q1');

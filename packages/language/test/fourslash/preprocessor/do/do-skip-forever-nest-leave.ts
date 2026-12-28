@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * Do skip forever nested with leave.
- */
+// Skipping the outer FOREVER loop also skips the nested loop and both counter updates,
+// so the generated assignment sets X to zero.
 // @compiler: true
+// @filename: skfnlve.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31);

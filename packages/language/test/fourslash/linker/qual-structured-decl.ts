@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- Must work in structured declaration
- */
+// Two branches of a structure both declare TYPE#. Each qualified reference resolves to
+// the field in the named branch.
 // @compiler: true
+// @filename: qstrdcl.pli
 // @wrap: main
 //// DCL 1  <|1:TWO_DIM_TABLE|>,
 ////        2  <|2:TWO_DIM_TABLE_ENTRY|>          CHAR(32);

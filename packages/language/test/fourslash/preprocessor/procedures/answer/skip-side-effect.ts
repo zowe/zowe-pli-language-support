@@ -12,7 +12,10 @@
 
 /// <reference path="../../../framework.ts" />
 
+// Evaluating the SKIP argument calls EFFECT, which changes I from 1 to 2 before ANSWER
+// emits the assignment.
 // @compiler: true
+// @filename: skipside.pli
 //// %DCL I FIXED;
 //// %I = 1;
 ////

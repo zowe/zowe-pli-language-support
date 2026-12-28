@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// A selector value of 42 matches the second WHEN clause, so only its assignment Y = 1
+// is emitted.
 // @compiler: true
+// @filename: selvalue.pli
 // @wrap: main
 // @wrapTokens
 //// DCL (X,Y,Z) FIXED BIN(31);

@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Builtin declarations using `BUILTIN` may be repeated.
- */
+// Declaring the built-in ABS explicitly with BUILTIN is valid. The call ABS(-1)
+// resolves to that declaration without a diagnostic.
 // @compiler: true
+// @filename: rptbidcl.pli
 // @wrap: main
 //// DCL <|1:ABS|> BUILTIN;
 //// PUT LIST(<|1>ABS(-1));

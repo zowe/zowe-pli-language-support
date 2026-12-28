@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The CICS preprocessor recognizes SYNCPOINT as a complete command without any
+// operands.
 // @compiler: true
+// @filename: syncpnt.pli
 // @wrap: main
 //// EXEC CICS SYNCPOINT;
 

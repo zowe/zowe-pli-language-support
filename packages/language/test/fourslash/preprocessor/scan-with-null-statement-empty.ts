@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// When A expands to empty text, the null macro statement between A and C leaves just C
+// as the declared identifier.
 // @compiler: true
+// @filename: scnempty.pli
 // @wrap: main
 // @wrapTokens
 //// %dcl A char;

@@ -12,7 +12,9 @@
 
 /// <reference path="../framework.ts" />
 
+// ASKTIME accepts the PL/I variable TIME as the destination for its ABSTIME result.
 // @compiler: true
+// @filename: exasktim.pli
 // @wrap: main
 //// DCL TIME FIXED DEC(15);
 //// EXEC CICS ASKTIME ABSTIME(TIME);

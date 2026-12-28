@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// LOAD accepts a program name and can return the program address through SET and its
+// length through LENGTH or FLENGTH.
 // @compiler: true
+// @filename: execload.pli
 // @wrap: main
 //// DCL LEN FIXED BIN(15) INITIAL(0);
 //// DCL LEN2 FIXED BIN(31) INITIAL(0);

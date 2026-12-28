@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Select statement multiple conditions.
- */
+// A true condition among the three values in one WHEN list selects the branch that
+// assigns 1 to X.
 // @compiler: true
+// @filename: selmcond.pli
 // @wrap: main
 // @wrapTokens
 //// DCL (X,Y) FIXED BIN(31);

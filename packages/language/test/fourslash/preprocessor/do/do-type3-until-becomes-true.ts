@@ -12,11 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - UNTIL condition starts false then becomes true
- * Tests case where UNTIL condition controls loop termination
- */
+// UNTIL starts false and becomes true when I reaches 3, ending the loop before the TO
+// bound of 10.
 // @compiler: true
+// @filename: t3untrue.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

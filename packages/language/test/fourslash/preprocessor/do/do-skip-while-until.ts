@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The preprocessor skips the entire loop body when %DO SKIP precedes a WHILE clause
+// followed by UNTIL.
 // @compiler: true
+// @filename: skwhlunt.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

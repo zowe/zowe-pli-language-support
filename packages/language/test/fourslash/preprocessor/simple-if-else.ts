@@ -12,7 +12,9 @@
 
 /// <reference path="../framework.ts" />
 
+// The macro condition is zero, so the preprocessor emits the ELSE assignment Y = 1.
 // @compiler: true
+// @filename: ifelse.pli
 // @wrap: main
 // @wrapTokens
 //// DCL (X,Y) FIXED BIN(31);

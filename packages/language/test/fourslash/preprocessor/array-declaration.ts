@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The macro reads all three elements of a character array and adds quotes so the
+// generated assignment sets X to the string 'ABC'.
 // @compiler: true
+// @filename: arraydcl.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X CHAR(3);

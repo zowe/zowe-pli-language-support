@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * Do forever nested with intermediate leave.
- */
+// The labeled %LEAVE exits the inner loop and the unlabeled %LEAVE exits the outer
+// loop, so the two increments sum to 3.
 // @compiler: true
+// @filename: dofnlve.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31);

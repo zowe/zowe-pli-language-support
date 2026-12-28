@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// START accepts a transaction ID alone or with options specifying when to start it and
+// which terminal or user it targets.
 // @compiler: true
+// @filename: exstart.pli
 // @wrap: main
 //// DCL ID CHAR(4) INITIAL('0');
 //// DCL ID2 CHAR(16) INITIAL('0');

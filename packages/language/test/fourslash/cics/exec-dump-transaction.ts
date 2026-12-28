@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// DUMP TRANSACTION accepts a dump code alone or with information identifying a storage
+// area, a segment list, or the dump ID field.
 // @compiler: true
+// @filename: dumptran.pli
 // @wrap: main
 //// DCL CODE CHAR(4) INITIAL('0');
 //// DCL FILE FIXED INITIAL(0);

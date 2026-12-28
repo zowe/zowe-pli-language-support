@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// DELAY accepts a relative duration expressed with FOR, a target time expressed with
+// UNTIL, and the INTERVAL and TIME forms.
 // @compiler: true
+// @filename: execdlay.pli
 // @wrap: main
 //// DCL ID CHAR(8) INITIAL('0');
 //// EXEC CICS DELAY INTERVAL(100);

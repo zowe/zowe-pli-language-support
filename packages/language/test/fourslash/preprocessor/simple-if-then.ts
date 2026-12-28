@@ -12,7 +12,9 @@
 
 /// <reference path="../framework.ts" />
 
+// The macro condition is one, so the preprocessor emits the THEN assignment X = 1.
 // @compiler: true
+// @filename: ifthen.pli
 // @wrap: main
 // @wrapTokens
 //// DCL (X,Y) FIXED BIN(31);

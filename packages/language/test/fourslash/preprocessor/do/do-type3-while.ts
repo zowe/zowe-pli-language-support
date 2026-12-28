@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO with WHILE condition
- */
+// The WHILE condition is tested before each indexed iteration, so only 1, 2, and 3
+// appear in the generated PUT statements.
 // @compiler: true
+// @filename: dot3whle.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

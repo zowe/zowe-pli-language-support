@@ -12,11 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - UNTIL condition false (single iteration)
- * Tests corner case where UNTIL condition is false but range limits to one iteration
- */
+// A range from 1 to 1 produces exactly one iteration even though the UNTIL condition
+// never becomes true.
 // @compiler: true
+// @filename: t3unfsng.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

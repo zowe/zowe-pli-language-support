@@ -12,11 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - WHILE condition false immediately (no iterations)
- * Tests corner case where WHILE condition is false from the start
- */
+// The initial counter value already fails the WHILE condition, so the indexed loop
+// emits no tokens.
 // @compiler: true
+// @filename: t3whfimm.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

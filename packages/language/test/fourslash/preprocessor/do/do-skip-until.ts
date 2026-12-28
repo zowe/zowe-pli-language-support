@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// A skipped UNTIL loop emits no generated declarations, even though its initial value
+// would allow the loop body to run.
 // @compiler: true
+// @filename: skuntil.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

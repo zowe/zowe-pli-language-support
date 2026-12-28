@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// RECEIVE can place incoming data in an INTO area or return a pointer through SET,
+// with LENGTH specified in either form.
 // @compiler: true
+// @filename: execrecv.pli
 // @wrap: main
 //// DECLARE BIN31 FIXED BIN(31) INITIAL(0);
 //// DECLARE PTR POINTER;

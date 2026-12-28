@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The fourth element of a character macro array has no initializer and expands to
+// empty text after the literal 'e'.
 // @compiler: true
+// @filename: archpart.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A(4) CHAR INIT('''a''', '''b''', '''c''');

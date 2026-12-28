@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// A numeric value of 12 satisfies the equality in %IF, so only the THEN branch emits
+// PUT LIST('CORRECT').
 // @compiler: true
+// @filename: ifnumcmp.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 12;

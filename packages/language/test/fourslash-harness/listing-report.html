@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fourslash comparison report</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17283b;
+        --muted: #516577;
+        --line: #d5dfe6;
+        --navy: #142d40;
+        --blue: #245ba1;
+        --green: #00694e;
+        --amber: #885200;
+        --red: #a23345;
+        --paper: #f1f5f7;
+        --mono: "IBM Plex Mono", Consolas, monospace;
+        font:
+          15px/1.5 "Inter",
+          "Segoe UI",
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      main {
+        max-width: 1260px;
+        margin: auto;
+        padding: 36px 38px 54px;
+      }
+      header {
+        background: var(--navy);
+        color: white;
+        border-radius: 20px;
+        padding: 31px 38px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        border-left: 7px solid #45cfac;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(29px, 4vw, 47px);
+        line-height: 1.13;
+        letter-spacing: -0.043em;
+        font-weight: 690;
+      }
+      header p {
+        margin-top: 9px;
+        color: #c6d9e3;
+      }
+      header aside {
+        text-align: right;
+        white-space: nowrap;
+      }
+      time {
+        display: block;
+        color: #cad9e2;
+        font: 12px var(--mono);
+        margin-top: 9px;
+      }
+      .run {
+        display: inline-block;
+        background: #d9ece6;
+        color: #105641;
+        padding: 4px 13px;
+        border-radius: 20px;
+        font-weight: 700;
+        text-transform: capitalize;
+      }
+      .run[data-status="failed"],
+      .run[data-status="interrupted"] {
+        background: #ffdfe4;
+        color: #8f263b;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+        margin: 18px 0 30px;
+      }
+      .stat {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--accent);
+        border-radius: 11px;
+        padding: 14px 20px;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .stat strong {
+        display: block;
+        color: var(--accent);
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .panel-heading,
+      .tools,
+      .columns,
+      .expanded,
+      .foot {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      .panel-heading {
+        padding-top: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 14px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.035em;
+      }
+      .muted,
+      .foot,
+      .scope {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .tools {
+        display: flex;
+        gap: 12px;
+        margin: 16px 0 20px;
+      }
+      .tools label {
+        display: grid;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .tools label:first-child {
+        flex: 1;
+      }
+      input,
+      select {
+        min-width: 0;
+        height: 39px;
+        border: 1px solid #adbdca;
+        border-radius: 7px;
+        background: white;
+        color: var(--ink);
+        padding: 0 12px;
+        font: inherit;
+        font-weight: 450;
+        font-size: 14px;
+      }
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #2978b9;
+        outline-offset: 2px;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns:
+          minmax(0, 2fr) minmax(100px, 0.7fr) minmax(0, 1.15fr)
+          minmax(100px, 0.7fr);
+        gap: 12px;
+        align-items: center;
+      }
+      .head {
+        background: #e8eff3;
+        color: #40566a;
+        border-block: 1px solid var(--line);
+        padding-top: 9px;
+        padding-bottom: 9px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .case {
+        border-bottom: 1px solid #e0e7eb;
+      }
+      .case[open] {
+        background: #f8fbfc;
+      }
+      .case[open] .chevron {
+        transform: rotate(180deg);
+      }
+      .case summary {
+        list-style: none;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        cursor: pointer;
+      }
+      .case summary:hover {
+        background: #f2f7fa;
+      }
+      .case summary::-webkit-details-marker {
+        display: none;
+      }
+      .columns strong,
+      .columns small {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .case-title strong,
+      .member strong {
+        font: 600 14px/1.45 var(--mono);
+      }
+      .member strong {
+        color: #245287;
+      }
+      .columns small {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .last {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .chevron {
+        font-size: 18px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 5px;
+        font: 650 12px/1.5 var(--mono);
+        padding: 2px 8px;
+        white-space: nowrap;
+      }
+      .passed,
+      .clean {
+        background: #dff4e9;
+        color: #125a43;
+      }
+      .warning {
+        background: #ffedc8;
+        color: var(--amber);
+      }
+      .rejected {
+        background: #ede6fa;
+        color: #644090;
+      }
+      .failed {
+        background: #ffe3e8;
+        color: var(--red);
+      }
+      .pending,
+      .skipped,
+      .unknown {
+        background: #e3eaf0;
+        color: #455669;
+      }
+      .badge:first-letter {
+        text-transform: uppercase;
+      }
+      .expanded {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        padding-top: 13px;
+        padding-bottom: 22px;
+        border-top: 1px dashed var(--line);
+      }
+      .expanded section {
+        min-width: 0;
+      }
+      .expanded h3 {
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+      .expanded p {
+        margin-bottom: 6px;
+      }
+      .expanded a {
+        color: var(--blue);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
+      }
+      .path,
+      .dsname,
+      .diagnostics strong {
+        font: 13px/1.55 var(--mono);
+        overflow-wrap: anywhere;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        margin: 12px 0;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 5px 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      thead {
+        background: #e8eff3;
+      }
+      .diagnostics {
+        margin: 12px 0 0;
+        padding-left: 17px;
+        font-size: 13px;
+      }
+      .diagnostics li + li {
+        margin-top: 7px;
+      }
+      .diagnostics span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .error {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #fff0f2;
+        color: #8e2940;
+        border-left: 3px solid #c45167;
+        padding: 10px;
+        font: 13px/1.5 var(--mono);
+      }
+      .foot {
+        padding-block: 12px;
+      }
+      .empty {
+        padding: 18px 24px;
+        color: var(--muted);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 720px) {
+        main {
+          padding: 12px;
+        }
+        header {
+          padding: 22px;
+          display: block;
+        }
+        header aside {
+          text-align: left;
+          margin-top: 12px;
+        }
+        time {
+          display: inline;
+          margin-left: 10px;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-bottom: 16px;
+        }
+        .stat {
+          padding: 10px 14px;
+        }
+        .columns {
+          grid-template-columns: minmax(0, 1.5fr) 64px minmax(0, 1fr) 63px;
+          gap: 6px;
+        }
+        .columns strong {
+          font-size: 11px;
+        }
+        .columns small,
+        .badge,
+        .head {
+          font-size: 10px;
+        }
+        .chevron {
+          display: none;
+        }
+        .columns,
+        .tools,
+        .expanded,
+        .panel-heading,
+        .foot {
+          padding-inline: 10px;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .tools label:first-child {
+          flex-basis: 100%;
+        }
+        .expanded {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .panel-heading {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 2px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          max-width: none;
+          padding: 0;
+        }
+        .tools,
+        .chevron {
+          display: none;
+        }
+        .panel {
+          overflow: visible;
+        }
+        .case {
+          break-inside: avoid;
+        }
+        .stats {
+          margin-block: 10px;
+        }
+        .columns {
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Fourslash comparison</h1>
+          <p>
+            Fixture assertions checked against IBM Enterprise PL/I compiler
+            listings. Valid programs compile with RC 0 or 4. Invalid programs
+            must produce RC 8 or higher.
+          </p>
+        </div>
+        <aside>
+          <span class="run" data-status="{{STATUS}}">{{STATUS}}</span
+          ><time>{{DATE}}</time>
+        </aside>
+      </header>
+      <div class="stats">
+        <div class="stat" style="--accent: var(--blue)">
+          <span>Comparisons</span><strong>{{TOTAL}}</strong>
+        </div>
+        <div class="stat" style="--accent: var(--green)">
+          <span>Tests passed</span><strong>{{PASSED}}</strong>
+        </div>
+        <div class="stat" style="--accent: var(--red)">
+          <span>Tests failed</span><strong>{{FAILED}}</strong>
+        </div>
+        <div class="stat" style="--accent: var(--amber)">
+          <span>Listings with RC 4</span><strong>{{WARNINGS}}</strong>
+        </div>
+        <div class="stat" style="--accent: #644090">
+          <span>Invalid PL/I rejected</span><strong>{{REJECTED}}</strong>
+        </div>
+      </div>
+      {{ERRORS}}
+      <section class="panel" aria-labelledby="results">
+        <div class="panel-heading">
+          <h2 id="results">Test and member results</h2>
+          <span class="scope">{{SCOPE}}</span>
+        </div>
+        <div class="tools" hidden>
+          <label
+            >Search results<input
+              id="search"
+              type="search"
+              placeholder="Fixture, member or diagnostic code" /></label
+          ><label
+            >Fixture set<select id="set">
+              <option value="">All fixtures</option>
+              <option value="valid">fourslash</option>
+              <option value="invalid">fourslash-invalid</option>
+            </select></label
+          ><label
+            >Test result<select id="state">
+              <option value="">All results</option>
+              <option value="passed">Passed</option>
+              <option value="failed">Failed</option>
+              <option value="skipped">Skipped</option>
+              <option value="pending">Pending</option>
+            </select></label
+          ><label
+            >Highest component RC<select id="rc">
+              <option value="">All codes</option>
+            </select></label
+          >
+        </div>
+        <div class="columns head" aria-hidden="true">
+          <span>Fourslash fixture</span><span>Test result</span
+          ><span>PL/I member</span><span>Highest RC</span>
+        </div>
+        <div id="cases">{{ROWS}}</div>
+        <p id="empty" class="empty" hidden>No results match these filters.</p>
+        <p class="foot" id="count" aria-live="polite">{{TOTAL}} comparisons</p>
+      </section>
+    </main>
+    <script>
+      const cases = Array.from(document.querySelectorAll(".case"));
+      const search = document.querySelector("#search"),
+        set = document.querySelector("#set"),
+        state = document.querySelector("#state"),
+        rc = document.querySelector("#rc");
+      const text = cases.map((row) => row.textContent.toLowerCase());
+      for (const code of [...new Set(cases.map((row) => row.dataset.rc))].sort(
+        (a, b) => Number(a) - Number(b),
+      )) {
+        rc.add(new Option(code === "unknown" ? "Unknown" : "RC " + code, code));
+      }
+      function filter() {
+        const query = search.value.trim().toLowerCase();
+        let shown = 0;
+        cases.forEach((row, i) => {
+          row.hidden = !(
+            text[i].includes(query) &&
+            (!set.value || set.value === row.dataset.set) &&
+            (!state.value || state.value === row.dataset.state) &&
+            (!rc.value || rc.value === row.dataset.rc)
+          );
+          if (!row.hidden) shown++;
+        });
+        document.querySelector("#count").textContent =
+          shown + " of " + cases.length + " comparisons";
+        document.querySelector("#empty").hidden = shown > 0;
+      }
+      search.addEventListener("input", filter);
+      set.addEventListener("change", filter);
+      state.addEventListener("change", filter);
+      rc.addEventListener("change", filter);
+      document.querySelector(".tools").hidden = false;
+      filter();
+    </script>
+  </body>
+</html>

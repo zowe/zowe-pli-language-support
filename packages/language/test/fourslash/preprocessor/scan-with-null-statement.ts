@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// When A expands to B, the null macro statement between A and C lets the surrounding
+// declaration form the identifier BC.
 // @compiler: true
+// @filename: scannull.pli
 // @wrap: main
 // @wrapTokens
 //// %dcl A char;

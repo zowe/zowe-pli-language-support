@@ -12,14 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO with BY clause
- *
- * This test verifies that the preprocessor correctly implements the DO Type 3
- * specification by ensuring that the TO and BY expressions are evaluated only
- * once at loop entry, not re-evaluated on each iteration.
- */
+// The loop captures a bound of 4 and an increment of 2 on entry, so changing both
+// variables in the body still emits only 2 and 4.
 // @compiler: true
+// @filename: dot3toby.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

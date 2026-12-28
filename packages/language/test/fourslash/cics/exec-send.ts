@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// SEND accepts LENGTH or FLENGTH for a data buffer, CONFIRM or WAIT for a
+// conversation, and ERASE for terminal output.
 // @compiler: true
+// @filename: execsend.pli
 // @wrap: main
 //// DECLARE PTR POINTER;
 //// DECLARE AREA AREA;

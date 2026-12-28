@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// Comparing 'HELLO' with itself using <> selects the ELSE branch and emits PUT
+// LIST('CORRECT').
 // @compiler: true
+// @filename: ifstrnot.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 'HELLO';

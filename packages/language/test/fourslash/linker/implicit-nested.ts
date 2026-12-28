@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * A nested assignment should not be handled as an implicit declaration if there are explicit declarations in the scope.
- */
-
+// Inside MY_PROC, assigning to A and reading A both resolve to the A declared in the
+// enclosing procedure.
 // @compiler: true
+// @filename: impnest.pli
 // @wrap: main
 //// DCL 1 <|1:A|> CHAR(10) INIT('123');
 //// MY_PROC: PROC;
