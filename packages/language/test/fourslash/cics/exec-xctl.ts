@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// XCTL accepts a program name alone or with a communication area, a channel, or an
+// input message for the target program.
 // @compiler: true
+// @filename: execxctl.pli
 // @wrap: main
 //// DCL DFHCOMMAREA FIXED INITIAL(0);
 //// DCL AREA FIXED INITIAL(0);

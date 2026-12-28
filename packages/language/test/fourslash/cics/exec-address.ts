@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// EXEC CICS ADDRESS returns work-area pointers, including TWA and TCTUA in one
+// command. The SET form pairs a data area with a USING pointer.
 // @compiler: true
+// @filename: execaddr.pli
 // @wrap: main
 //// DCL PTR POINTER;
 //// DCL DATA POINTER;

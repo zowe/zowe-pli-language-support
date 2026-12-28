@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// EXEC CICS ABEND accepts ABCODE and NODUMP individually or together. The test also
+// covers ABEND alone and ABEND CANCEL.
 // @compiler: true
+// @filename: execabnd.pli
 // @wrap: main
 //// EXEC CICS ABEND;
 //// EXEC CICS ABEND ABCODE('LGCA');

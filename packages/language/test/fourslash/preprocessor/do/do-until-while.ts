@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// With UNTIL followed by WHILE, X stays positive and the loop emits 1, 2, and 3 before
+// the UNTIL condition ends it.
 // @compiler: true
+// @filename: dountwhl.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

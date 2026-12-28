@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- Factorized names can be used as variables
- */
+// One declaration gives A and B the same CHAR(8) attributes, but each PUT reference
+// resolves to its own variable.
 // @compiler: true
+// @filename: qfactvar.pli
 // @wrap: main
 //// DCL (
 ////   <|1:A|>,

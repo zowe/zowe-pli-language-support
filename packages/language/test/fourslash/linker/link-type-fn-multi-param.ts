@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Link to type function multiple param.
- */
+// The BIND call resolves its first argument to the structure type A and its second
+// argument to the pointer variable H.
 // @compiler: true
+// @filename: lnkfnpar.pli
 //// TEST_PCK: PACKAGE;
 //// DEFINE STRUCT 1 <|A|>, 2 B FIXED;
 //// TEST: PROC OPTIONS(MAIN);

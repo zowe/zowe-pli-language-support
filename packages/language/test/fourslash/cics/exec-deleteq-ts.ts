@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// DELETEQ TS accepts either QNAME or QUEUE to name a temporary storage queue, and
+// QUEUE can be paired with SYSID to identify the system.
 // @compiler: true
+// @filename: delqts.pli
 // @wrap: main
 //// DCL QN CHAR(16) INITIAL('QN');
 //// DCL Q CHAR(8) INITIAL('Q');

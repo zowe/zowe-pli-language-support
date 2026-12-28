@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- Must infer partially qualified names
- */
+// The linker resolves B.C and B.D to different structures even though both qualified
+// names omit the intermediate level K.
 // @compiler: true
+// @filename: qnampart.pli
 // @wrap: main
 //// DCL 1 A,
 ////        2 <|b1:B|>,

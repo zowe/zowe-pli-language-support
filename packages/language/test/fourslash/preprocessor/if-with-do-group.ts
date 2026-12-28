@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// Both assignments in the selected %DO group run, raising A from 1 to 4 before its
+// value is substituted into X = A.
 // @compiler: true
+// @filename: ifdogrp.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 1;

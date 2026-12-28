@@ -12,11 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - WHILE condition starts true then becomes false
- * Tests case where WHILE condition controls loop termination
- */
+// The indexed loop emits 1 and 2, then stops when I = 3 makes its WHILE condition
+// false.
 // @compiler: true
+// @filename: t3whfals.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

@@ -45,6 +45,7 @@ export type DiagnosticExpectation =
  */
 export type DiagnosticLike = {
   code?: string;
+  source?: string;
   severity?: Severity;
   message?: string;
 };

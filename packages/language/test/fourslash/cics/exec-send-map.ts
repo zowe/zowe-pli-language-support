@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// SEND MAP accepts a named map and map set, and recognizes DATAONLY and MAPONLY as
+// separate ways to select the output.
 // @compiler: true
+// @filename: sendmap.pli
 // @wrap: main
 //// DCL PTR POINTER;
 //// DCL VALUE FIXED BIN(15) INITIAL(0);

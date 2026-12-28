@@ -186,8 +186,13 @@ export interface HarnessTesterInterface {
      * Expect that the given label has the given diagnostics.
      * @param label The label to expect the diagnostics at.
      * @param diagnostics The diagnostics to expect. Message field can be a string or RegExp for flexible matching.
+     * @param options Supply the compiler's diagnostics when it reports the same error differently.
      */
-    expectDiagnosticsAt(label: Label, diagnostics: DiagnosticExpectation): void;
+    expectDiagnosticsAt(
+      label: Label,
+      diagnostics: DiagnosticExpectation,
+      options?: { listing: DiagnosticExpectation },
+    ): void;
     /**
      * Expect that there are no code actions at the given label.
      * @param label The label to expect no code actions at.

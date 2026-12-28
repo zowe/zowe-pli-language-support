@@ -31,14 +31,18 @@ import { HarnessTesterInterface } from "./harness-interface";
 import { UriUtils } from "../../src/utils/uri";
 import { VirtualFileSystemProvider } from "../../src/workspace/file-system-provider";
 import {
-  fourslashPath,
+  fixtureSet,
   getFiles,
   getTestFiles,
   projectRoot,
   testsPath,
 } from "./utils";
+import { checkCompilerRC } from "./fixture-sets";
 import { createCompilerTestHarnessImplementation } from "./implementation/compiler-test-builder";
-import { CompilerTestBuilder } from "../compiler-test-builder";
+import {
+  CompilerTestBuilder,
+  indexCompilerListings,
+} from "../compiler-test-builder";
 
 afterEach(async () => {
   defaultTestWorkspace().config.setProgramConfigs(UriUtils.toUri(""), []);
@@ -70,10 +74,7 @@ interface FileTree {
 function getFileTree(files: string[]): FileTree {
   const tree: FileTree = { _files: [] };
   for (const file of files) {
-    const relativePath = path.relative(fourslashPath, file);
-    const segments = relativePath
-      .split(path.sep)
-      .filter((segment) => segment !== "." && segment !== "..");
+    const segments = file.split(path.sep);
     let current = tree;
     for (let i = 0; i < segments.length; i++) {
       const segment = segments[i];
@@ -125,13 +126,11 @@ function runHarnessTests() {
  * @param filePath - The path to the test file.
  */
 function runSingleHarnessTest(filePath: string, timeout = 10_000) {
-  // e.g. 'linker/implicit-declaration.ts'
-  const relativePath = path.relative(fourslashPath, filePath);
+  const relativePath = path.relative(testsPath, filePath);
+  const set = fixtureSet(relativePath);
   // e.g. 'packages/language/test/fourslash/linker/implicit-declaration.ts'
   const relativePathToProjectRoot = path.relative(projectRoot, filePath);
-  const testName = relativePath.includes(path.sep)
-    ? path.basename(relativePath)
-    : relativePath;
+  const testName = path.basename(relativePath);
 
   const testMode = extractTestModeFromFileName(testName);
   let testFn: typeof test.todo = test;
@@ -147,6 +146,7 @@ function runSingleHarnessTest(filePath: string, timeout = 10_000) {
     `${testName}`,
     {
       timeout,
+      meta: { fixture: filePath, fixtureSet: set },
     },
     async (testRun) => {
       const wrappers = getWrappers();
@@ -169,19 +169,33 @@ function runSingleHarnessTest(filePath: string, timeout = 10_000) {
           : undefined,
       );
       let implementation: HarnessTesterInterface;
-      if (TEST_COMPILER_OUTPUT) {
+      if (findCompilerListing) {
         if (testFile.tags["compiler"] !== "true") {
           // If the test is not marked as a compiler test, simply skip it
           testRun.skip();
         }
-        const outputDir = relativePath.endsWith(".ts")
-          ? relativePath.slice(0, -3)
-          : relativePath;
-        const fullOutputDir = path.join(TEST_COMPILER_OUTPUT, outputDir);
+        testRun.task.meta.pliFilename = UriUtils.basename(
+          UriUtils.toUri(files[0].uri),
+        );
+        // Compiler fixtures describe their intent immediately above the @compiler directive.
+        const note = testFile.commands.match(
+          /((?:^\/\/ [^@\r\n][^\r\n]*\r?\n)+)^\/\/\s*@compiler\b/m,
+        );
+        testRun.task.meta.fixtureNote = note?.[1]
+          .trimEnd()
+          .replace(/^\/\/ /gm, "")
+          .replace(/\r?\n/g, " ");
         const testBuilder = await CompilerTestBuilder.create(
           files,
-          fullOutputDir,
+          findCompilerListing,
         );
+        testRun.task.meta.listing = testBuilder.evidence;
+        // Older positive listings can omit the component summary.
+        if (
+          set === "fourslash-invalid" ||
+          testBuilder.evidence.rc !== undefined
+        )
+          checkCompilerRC(set, testBuilder.evidence.rc);
         implementation = await createCompilerTestHarnessImplementation(
           testBuilder,
           wrapTokens,
@@ -222,6 +236,9 @@ const { HARNESS_TEST_FILE } = process.env;
  * Used by the compiler tests, not set by the normal test runs
  */
 const { TEST_COMPILER_OUTPUT } = process.env;
+const findCompilerListing = TEST_COMPILER_OUTPUT
+  ? indexCompilerListings(TEST_COMPILER_OUTPUT)
+  : undefined;
 
 /**
  * If HARNESS_TEST_FILE is set, run the test file specified by the environment variable.
@@ -229,16 +246,6 @@ const { TEST_COMPILER_OUTPUT } = process.env;
 if (!HARNESS_TEST_FILE) {
   describe("Harness tests", runHarnessTests);
 } else {
-  if (
-    !path
-      .relative(__dirname, HARNESS_TEST_FILE)
-      .startsWith(path.relative(__dirname, testsPath))
-  ) {
-    throw new Error(
-      `HARNESS_TEST_FILE must be a path within the tests directory, got ${HARNESS_TEST_FILE}`,
-    );
-  }
-
   const fullPath = path.resolve(HARNESS_TEST_FILE);
   runSingleHarnessTest(fullPath, 600_000); // 10 minute timeout for debugging
 }

@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Must handle use before declaration
- */
-
+// Inside LABL, a read before the local declaration of A resolves to that local
+// variable. Reads outside LABL resolve to the enclosing A.
 // @compiler: true
+// @filename: usebdcl1.pli
 // @wrap: main
 //// DCL <|1:A|> CHAR(8) INIT('A');
 //// PUT LIST(<|1>A); /* -> 'A' */

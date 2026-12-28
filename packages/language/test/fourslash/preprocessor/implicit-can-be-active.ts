@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration can be activated.
- */
+// After %ACTIVATE A, the implicitly declared macro substitutes B for A in the
+// generated character declaration.
 // @compiler: true
+// @filename: impcbatv.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 'B';

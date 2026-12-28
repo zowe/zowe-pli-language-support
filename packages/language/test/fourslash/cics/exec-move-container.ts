@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// MOVE CONTAINER accepts a new name with AS and source or destination qualifiers for
+// activities, processes, and channels.
 // @compiler: true
+// @filename: movecont.pli
 // @wrap: main
 //// DCL NAME CHAR(16) INITIAL('NAME');
 //// DCL NEWNAME CHAR(16) INITIAL('NEWNAME');

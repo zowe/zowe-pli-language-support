@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// In a %SELECT without a selector expression, the first WHEN condition is false and
+// the second is true, so Y is assigned 1.
 // @compiler: true
+// @filename: selnoval.pli
 // @wrap: main
 // @wrapTokens
 //// DCL (X,Y) FIXED BIN(31);

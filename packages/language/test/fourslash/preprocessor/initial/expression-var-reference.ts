@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// Initializing B directly from the already initialized macro A copies the value 42
+// into the generated PUT statement.
 // @compiler: true
+// @filename: expvref.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A FIXED INIT(42);

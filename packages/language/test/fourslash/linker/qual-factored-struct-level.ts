@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- Factorized names in structures are correctly unrolled with level embedded
- */
+// The B in A.B resolves to the level-2 member even when the declaration encloses the
+// level and name in parentheses.
 // @compiler: true
+// @filename: qfactlvl.pli
 // @wrap: main
 //// DCL
 ////   1 A,

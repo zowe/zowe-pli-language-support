@@ -58,8 +58,8 @@ export async function createCompilerTestHarnessImplementation(
       expectExclusiveDiagnosticsAt: notImplemented(
         "verify.expectExclusiveDiagnosticsAt",
       ),
-      expectDiagnosticsAt: (label, diagnostics) =>
-        testBuilder.expectDiagnosticsAt(label, diagnostics),
+      expectDiagnosticsAt: (label, diagnostics, options) =>
+        testBuilder.expectDiagnosticsAt(label, diagnostics, options?.listing),
       noDiagnostics: () => testBuilder.noDiagnostics(),
       noDiagnosticsExcept: notImplemented("verify.noDiagnosticsExcept"),
       noDiagnosticsExceptAt: notImplemented("verify.noDiagnosticsExceptAt"),

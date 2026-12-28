@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- Must work before declaration
- */
+// A read and an assignment before DCL A resolve to the same declaration as the read
+// that follows it.
 // @compiler: true
+// @filename: impbfdcl.pli
 // @wrap: main
 //// PUT LIST(<|a>A);
 //// <|a>A = 'A2';

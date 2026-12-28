@@ -11,6 +11,7 @@
  */
 
 import path from "path";
+import { readdirSync } from "fs";
 import fs from "fs/promises";
 import {
   FilePosition,
@@ -20,7 +21,11 @@ import {
   Diagnostic as ListDiagnostic,
 } from "./list-file";
 import { PliTestFile } from "./utils";
-import { parseListFile } from "./list-file-parser";
+import {
+  parseListFile,
+  type ParsedListFile,
+  type CompilerMessage,
+} from "./list-file-parser";
 import { UriUtils } from "../src/utils/uri";
 import { tokenize } from "../src/parser/tokenizer";
 import { PLICodes } from "../src/validation/pli-codes";
@@ -32,28 +37,88 @@ import {
   Label,
 } from "./abstract-test-builder";
 
-export class CompilerTestBuilder extends AbstractTestBuilder {
-  private listing!: ListFile;
+type FindCompilerListing = (sourceName: string) => string;
 
-  private async init(files: PliTestFile[], outputDir: string): Promise<void> {
-    // The path of the listing is always the path to the main .pli file but with a .list extension
-    const first = files[0];
-    const lastIndex = first.uri.lastIndexOf("/");
-    const baseName =
-      lastIndex >= 0 ? first.uri.slice(lastIndex + 1) : first.uri;
-    const outputListing = path.join(outputDir, `${baseName}.list`);
-    const listingContent = await fs.readFile(outputListing, "utf-8");
-    const listFileContent = parseListFile(listingContent);
-    this.listing = fromParsedListFile(listFileContent);
-    this.initMarkerState(files);
+export function indexCompilerListings(outputDir: string): FindCompilerListing {
+  const root = path.resolve(outputDir);
+  const flat = new Map<string, string[]>();
+  const nested = new Map<string, string[]>();
+  for (const entry of readdirSync(root, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (!entry.isFile() || !/\.list(?:ing)?$/i.test(entry.name)) continue;
+    const index = entry.parentPath === root ? flat : nested;
+    const name = entry.name.toLowerCase();
+    const listingPath = path.join(entry.parentPath, entry.name);
+    const matches = index.get(name);
+    if (matches) matches.push(listingPath);
+    else index.set(name, [listingPath]);
+  }
+  return (sourceName) => {
+    const name = sourceName.toLowerCase();
+    const member = path.parse(name).name;
+    const names = [
+      `${name}.listing`,
+      `${name}.list`,
+      `${member}.listing`,
+      `${member}.list`,
+    ];
+    for (const index of [flat, nested]) {
+      for (const candidate of names) {
+        const matches = index.get(candidate);
+        if (!matches) continue;
+        if (matches.length > 1) {
+          throw new Error(
+            `Multiple compiler listings for ${sourceName}:\n${matches.join("\n")}`,
+          );
+        }
+        return matches[0];
+      }
+    }
+    throw new Error(
+      `No compiler listing found for ${sourceName} under ${root}`,
+    );
+  };
+}
+
+export class CompilerTestBuilder extends AbstractTestBuilder {
+  private constructor(
+    private readonly listing: ListFile,
+    readonly evidence: {
+      path: string;
+      sourceMember?: string;
+      rc?: number;
+      components: ParsedListFile["components"];
+      messages: CompilerMessage[];
+    },
+  ) {
+    super();
   }
 
   static async create(
     files: PliTestFile[],
-    outputDir: string,
+    listings: string | FindCompilerListing,
   ): Promise<CompilerTestBuilder> {
-    const builder = new CompilerTestBuilder();
-    await builder.init(files, outputDir);
+    const mainSource = UriUtils.toUri(files[0].uri);
+    const findListing =
+      typeof listings === "string" ? indexCompilerListings(listings) : listings;
+    const listingPath = findListing(UriUtils.basename(mainSource));
+    const parsed = parseListFile(await fs.readFile(listingPath, "utf-8"));
+    const builder = new CompilerTestBuilder(
+      fromParsedListFile(parsed, mainSource),
+      {
+        path: listingPath,
+        sourceMember: parsed.fileTable.find((file) => file.fileIndex === 0)
+          ?.name,
+        components: parsed.components,
+        rc: parsed.components.length
+          ? Math.max(...parsed.components.map((component) => component.rc))
+          : undefined,
+        messages: [...parsed.compilerMessages, ...parsed.macroMessages],
+      },
+    );
+    builder.initMarkerState(files);
     return builder;
   }
 
@@ -86,17 +151,25 @@ export class CompilerTestBuilder extends AbstractTestBuilder {
 
   expectLinks(): void {
     for (const [label, indices] of Object.entries(this.indices)) {
+      const range = this.resolveSingleRange(label);
+      const target = this.deriveFilePosition(range.uri, range.start);
+      const targetName = this.files
+        .get(range.uri)!
+        .output.slice(range.start, range.end)
+        .toUpperCase();
       for (const index of indices) {
         const position = this.deriveFilePosition(index.uri, index.offset);
-        const range = this.resolveSingleRange(label);
-        const target = this.deriveFilePosition(range.uri, range.start);
-        this.expectLink(position, target);
+        this.expectLink(position, target, targetName);
       }
     }
   }
 
-  private expectLink(position: FilePosition, target: FilePosition): void {
-    const definition = this.listing.definitions.find(
+  private expectLink(
+    position: FilePosition,
+    target: FilePosition,
+    targetName: string,
+  ): void {
+    const candidates = this.listing.definitions.filter(
       (def) =>
         // Either defined at the target position
         (def.position?.file.uri === target.file.uri &&
@@ -106,6 +179,11 @@ export class CompilerTestBuilder extends AbstractTestBuilder {
           (set) => set.file.uri === target.file.uri && set.line === target.line,
         ),
     );
+    // The translator can put generated declarations on a host variable's source line.
+    // Retain the line-based lookup for ranges that cover more than an identifier.
+    const definition =
+      candidates.find((def) => def.name.toUpperCase() === targetName) ??
+      candidates[0];
     if (!definition) {
       console.warn(
         `No definition found in listing for target ${target.file.uri}:${target.line}. Potentially part of a factorized variable?`,
@@ -160,7 +238,9 @@ export class CompilerTestBuilder extends AbstractTestBuilder {
   }
 
   expectNoDiagnosticsFrom(...languages: string[]): void {
-    const diagnosticsFromLanguages = this.listing.diagnostics;
+    const diagnosticsFromLanguages = this.listing.diagnostics.filter(
+      (diagnostic) => languages.includes(diagnostic.source),
+    );
     if (diagnosticsFromLanguages.length > 0) {
       const messages = this.formatDiagnostics(diagnosticsFromLanguages);
       throw new Error(
@@ -171,10 +251,22 @@ export class CompilerTestBuilder extends AbstractTestBuilder {
     }
   }
 
-  expectDiagnosticsAt(label: Label, diagnostics: DiagnosticExpectation): void {
-    const expectedArray = Array.isArray(diagnostics)
-      ? diagnostics
-      : [diagnostics];
+  expectDiagnosticsAt(
+    label: Label,
+    diagnostics: DiagnosticExpectation,
+    listingDiagnostics?: DiagnosticExpectation,
+  ): void {
+    const expected = listingDiagnostics ?? diagnostics;
+    const expectedArray = Array.isArray(expected) ? expected : [expected];
+    if (listingDiagnostics) {
+      const describe = (items: DiagnosticExpectation) =>
+        (Array.isArray(items) ? items : [items])
+          .map((item) => this.formatExpectedDiagnostic(item))
+          .join(", ");
+      console.warn(
+        `At "${label}" the language server expects ${describe(diagnostics)}. The compiler listing expects ${describe(listingDiagnostics)}.`,
+      );
+    }
 
     this.forEachLabel(label, (l) => {
       const range = this.resolveSingleRange(l);
@@ -270,6 +362,7 @@ export class CompilerTestBuilder extends AbstractTestBuilder {
 function toDiagnosticLike(diag: ListDiagnostic): DiagnosticLike {
   return {
     code: diag.code + Severity[diag.severity],
+    source: diag.source,
     severity: diag.severity,
     message: diag.message,
   };

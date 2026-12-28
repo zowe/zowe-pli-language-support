@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// GET CONTAINER can copy data into an area, return a pointer with SET, or request just
+// the length with NODATA and FLENGTH.
 // @compiler: true
+// @filename: getcont.pli
 // @wrap: main
 //// DCL BIN31 FIXED BIN(31) INITIAL(123);
 //// DCL AREA FIXED BIN(31) INITIAL(0);

@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration before explicit.
- */
+// The assignment to C before DCL and the read of C after DCL resolve to the same
+// explicitly declared variable.
 // @compiler: true
+// @filename: impbfexp.pli
 // @wrap: main
 //// <|1>C = 1;
 //// DCL <|1:C|> FIXED(15) INIT(0);

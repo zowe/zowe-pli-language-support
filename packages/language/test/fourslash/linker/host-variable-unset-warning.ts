@@ -12,9 +12,11 @@
 
 /// <reference path="../framework.ts" />
 
+// The SQL host reference :Z and the later PL/I assignment to Z both resolve to the
+// explicitly declared binary variable.
 // The warning for an implicit SQL host variable is covered in implicit-host-variable-unset.ts.
-
 // @compiler: true
+// @filename: hostwarn.pli
 // @wrap: main
 //// DCL <|1:Z|> FIXED BIN(31);
 //// EXEC SQL INCLUDE SQLCA;

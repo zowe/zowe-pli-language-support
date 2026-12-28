@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// Assigning -123 to a fixed macro variable preserves the minus sign when its value is
+// emitted in PUT LIST(-123).
 // @compiler: true
+// @filename: unaryexp.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// FREEMAIN accepts both ways of identifying storage to release, directly through DATA
+// or by address through DATAPOINTER.
 // @compiler: true
+// @filename: freemain.pli
 // @wrap: main
 //// DCL AREA FIXED INITIAL(0);
 //// DCL PTR POINTER;

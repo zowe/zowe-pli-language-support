@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// Reading the four initialized macro array elements in order produces PUT LIST(10, 20,
+// 30, 40).
 // @compiler: true
+// @filename: arraynum.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A(4) FIXED INIT(10, 20, 30, 40);

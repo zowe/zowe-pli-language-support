@@ -12,13 +12,11 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Go-to-definition on an `EXEC SQL` host variable still works when an earlier macro
- * expansion shifted the text offsets (the SQL phase runs over the macro *output*, so its
- * coordinate space differs from the original document).
- * A non-executable DECLARE CURSOR is used so no DSNHLI call is generated (link-edit needs no Db2 stub).
- */
+// Go-to-definition on MGR_NUM reaches its PL/I declaration even after macro expansion
+// shifts the SQL source offsets. DECLARE CURSOR generates no DSNHLI call, so linking
+// this test requires no Db2 stub.
 // @compiler: true
+// @filename: hostmac.pli
 // @wrap: main
 //// %DCL T CHAR;
 //// %T = 'FIXED BIN(31)';

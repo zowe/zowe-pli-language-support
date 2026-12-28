@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// STARTBR accepts a record identifier and browse options such as a generic key with a
+// key length or an extended relative byte address.
 // @compiler: true
+// @filename: exstrtbr.pli
 // @wrap: main
 //// DCL NAME CHAR(8) INITIAL('NAME');
 //// DCL SYSTEMNAME CHAR(4) INITIAL('NAME');

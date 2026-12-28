@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// After %DEACTIVATE B, rescanning A's replacement text B+C preserves B as a PL/I
+// identifier in the generated expression.
 // @compiler: true
+// @filename: rscdatdv.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31), (B,C) FIXED BIN(31) INIT(0);

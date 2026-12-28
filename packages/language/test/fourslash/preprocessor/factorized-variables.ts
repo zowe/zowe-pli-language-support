@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The null macro statement between A and B lets their character values join into the
+// single PL/I identifier HelloWorld.
 // @compiler: true
+// @filename: factvars.pli
 // @wrap: main
 // @wrapTokens
 //// DCL HELLOWORLD FIXED BIN(31);

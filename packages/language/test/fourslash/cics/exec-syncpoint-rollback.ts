@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The CICS preprocessor recognizes SYNCPOINT ROLLBACK as the form that requests
+// rollback of the current unit of work.
 // @compiler: true
+// @filename: syncroll.pli
 // @wrap: main
 //// EXEC CICS SYNCPOINT ROLLBACK;
 

@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// A four-element numeric macro array initialized with 10, 20, and 30 supplies zero for
+// the fourth entry in the PUT list.
 // @compiler: true
+// @filename: arnumprt.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A(4) FIXED INIT(10, 20, 30);

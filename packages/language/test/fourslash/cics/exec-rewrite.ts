@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// REWRITE accepts the replacement record in FROM and can qualify the request with a
+// token, a record length, or a system ID.
 // @compiler: true
+// @filename: exrewrit.pli
 // @wrap: main
 //// DCL FILENAME CHAR(8) INITIAL('FILE');
 //// DCL AREA FIXED INITIAL(0);

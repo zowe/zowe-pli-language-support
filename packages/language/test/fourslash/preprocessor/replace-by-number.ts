@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The BY form of %REPLACE substitutes 5 for X in FIXED BIN(X), giving the generated
+// declaration a precision of 5.
 // @compiler: true
+// @filename: repbynum.pli
 // @wrap: main
 // @wrapTokens
 //// %REPLACE X BY 5;

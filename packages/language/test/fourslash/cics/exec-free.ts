@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// FREE accepts a child, a session, or a conversation ID, and the conversation form can
+// also return STATE.
 // @compiler: true
+// @filename: execfree.pli
 // @wrap: main
 //// DCL CHAR4 CHAR(4) INITIAL('ID');
 //// DCL CHAR16 CHAR(16) INITIAL('0');

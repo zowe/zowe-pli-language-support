@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// WRITE accepts a source area and record identifier, including forms with a key length
+// or the MASSINSERT option.
 // @compiler: true
+// @filename: exwrite.pli
 // @wrap: main
 //// DCL TIME FIXED;
 //// DCL FILENAME CHAR(8) INITIAL('FILE');

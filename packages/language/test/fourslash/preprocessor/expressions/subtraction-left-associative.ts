@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// Macro subtraction groups from the left, so 10 - 5 - 2 evaluates to 3 and the
+// generated program contains PUT LIST(3).
 // @compiler: true
+// @filename: subleft.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

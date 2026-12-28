@@ -12,7 +12,9 @@
 
 /// <reference path="../framework.ts" />
 
+// UNLOCK accepts a file name alone, with a record token, or with a system ID.
 // @compiler: true
+// @filename: exunlock.pli
 // @wrap: main
 //// DCL NAME CHAR(8) INITIAL('NAME');
 //// DCL ID CHAR(4) INITIAL('    ');

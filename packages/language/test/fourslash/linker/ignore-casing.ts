@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Must ignore case differences
- */
-
+// All eight uppercase and lowercase spellings of ABC in PUT LIST resolve to the same
+// declaration.
 // @compiler: true
+// @filename: igncase.pli
 // @wrap: main
 //// DCL <|1:ABc|> CHAR(8);
 //// PUT LIST(<|1>ABC);

@@ -12,10 +12,9 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * fetch linking
- */
+// The name A in FETCH A resolves to the ENTRY declaration for A.
 // @compiler: true
+// @filename: fetchlnk.pli
 // @wrap: main
 //// dcl <|a:A|> entry;
 //// fetch <|a>A;

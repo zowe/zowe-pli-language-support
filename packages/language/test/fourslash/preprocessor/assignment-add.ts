@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// Starting from 5, the macro assignment A += 8 must expand to the PL/I assignment X =
+// 13.
 // @compiler: true
+// @filename: asgnadd.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31);

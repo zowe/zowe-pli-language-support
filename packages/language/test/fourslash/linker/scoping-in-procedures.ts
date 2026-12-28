@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Must handle scoping in procedures
- */
-
+// The ABC inside OUTER resolves to its local declaration, while the references before
+// and after OUTER resolve to the enclosing ABC.
 // @compiler: true
+// @filename: procscop.pli
 // @wrap: main
 //// DCL <|1:ABC|> CHAR(8);
 //// PUT LIST(<|1>ABC);

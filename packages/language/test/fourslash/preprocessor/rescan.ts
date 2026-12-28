@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// On rescanning A's replacement text B+C, the preprocessor expands B to 2 and leaves
+// the PL/I identifier C in the expression.
 // @compiler: true
+// @filename: rescan.pli
 // @wrap: main
 // @wrapTokens
 //// DCL X FIXED BIN(31), C FIXED BIN(31) INIT(0);

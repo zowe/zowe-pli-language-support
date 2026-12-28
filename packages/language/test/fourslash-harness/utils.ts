@@ -15,9 +15,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { HarnessTest, UnnamedFile } from "./types";
 import { PliTestFile } from "../utils";
+import { fixtureSets, type FixtureSet } from "./fixture-sets";
 
 export const frameworkFileName = "framework.ts";
-export const testsPath = "packages/language/test/fourslash";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,20 +26,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 export const projectRoot = path.join(__dirname, "../../../..");
 
-/**
- * The path to the `fourslash` directory.
- *
- * Important: Assume that the test files exist in the `packages/language/test/fourslash` directory.
- */
-export const fourslashPath = path.join(__dirname, "../fourslash");
-
+export const testsPath = path.dirname(__dirname);
 export const harnessPath = __dirname;
 
+export function fixtureSet(relativePath: string): FixtureSet {
+  const directory = relativePath.split(path.sep)[0];
+  const set = fixtureSets.find((name) => name === directory);
+  if (!set)
+    throw new Error(`Expected a fourslash fixture, got ${relativePath}`);
+  return set;
+}
+
 export function getTestFiles(): string[] {
-  return readdirSync(fourslashPath, { recursive: true })
-    .map((file) => file.toString())
-    .filter((file) => file.endsWith(".ts")) // Only .ts files
-    .filter((file) => file !== frameworkFileName); // No framework file
+  return fixtureSets.flatMap((set) =>
+    readdirSync(path.join(testsPath, set), {
+      recursive: true,
+      encoding: "utf8",
+    })
+      .filter((file) => file.endsWith(".ts") && file !== frameworkFileName)
+      .map((file) => path.join(set, file)),
+  );
 }
 
 /**

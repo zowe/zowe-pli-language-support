@@ -35,6 +35,7 @@ export interface Definition {
 
 export interface Diagnostic {
   code: string;
+  source: string;
   severity: Severity;
   position: FilePosition;
   message: string;
@@ -64,11 +65,16 @@ export class ListFile {
   }
 }
 
-export function fromParsedListFile(parsed: ParsedListFile): ListFile {
+export function fromParsedListFile(
+  parsed: ParsedListFile,
+  mainSource?: URI,
+): ListFile {
   const listFile = new ListFile();
   const files = parsed.fileTable.map((entry) => ({
     index: entry.fileIndex,
-    uri: URI.file(entry.name),
+    // z/OS can report the primary input as DATA.SET(MEMBER). File 0 is the main source.
+    uri:
+      entry.fileIndex === 0 && mainSource ? mainSource : URI.file(entry.name),
   }));
   listFile.files = files;
   listFile.sourceCode = parsed.compilerSource
@@ -128,6 +134,7 @@ function compilerMessageToDiagnostic(
   }
   return {
     code: msg.code,
+    source: msg.source,
     severity,
     message: msg.description,
     position: {

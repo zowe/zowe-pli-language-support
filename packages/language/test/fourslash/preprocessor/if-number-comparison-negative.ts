@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// Comparing the macro value 12 with 3 makes the equality false, so the ELSE branch
+// emits PUT LIST('CORRECT').
 // @compiler: true
+// @filename: ifnumneg.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 12;
