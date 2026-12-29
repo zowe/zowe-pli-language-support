@@ -12,12 +12,19 @@
 
 /// <reference path="../framework.ts" />
 
+// On rescanning A's replacement text B+C, the preprocessor expands B to 2 and leaves
+// the PL/I identifier C in the expression.
 // @compiler: true
+// @filename: rescan.pli
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31), C FIXED BIN(31) INIT(0);
 //// %DECLARE A CHARACTER, B FIXED;
 //// %A = 'B+C';
 //// %B = 2;
 //// X = A;
 
-preprocessor.expectTokens("X = 2 + C;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31), C FIXED BIN(31) INIT(0);
+  X = 2 + C;
+`);

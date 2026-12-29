@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * Do forever with conditional leave.
- */
+// The FOREVER loop emits PUT statements for 3, 2, and 1, then takes the conditional
+// %LEAVE when its counter reaches zero.
 // @compiler: true
+// @filename: dofclve.pli
 // @wrap: main
 // @wrapTokens
 //// %declare A fixed;

@@ -12,12 +12,19 @@
 
 /// <reference path="../framework.ts" />
 
+// A false WHEN condition leaves no matching branch, so OTHERWISE emits the assignment
+// Y = 1.
 // @compiler: true
+// @filename: selother.pli
 // @wrap: main
 // @wrapTokens
+//// DCL (X,Y) FIXED BIN(31);
 //// %SELECT;
 //// %WHEN (0) %DO; X = 1; %END;
 //// %OTHERWISE %DO; Y = 1; %END;
 //// %END;
 
-preprocessor.expectTokens("Y = 1;");
+preprocessor.expectTokens(`
+  DCL (X,Y) FIXED BIN(31);
+  Y = 1;
+`);

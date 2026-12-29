@@ -12,16 +12,18 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * A macro variable expansion that opens a construct (`PUT (A`) is completed by the tokens
- * *following* the variable reference in the original source (`);`) - the expansion glues
- * directly onto them because the reference itself was immediately followed by `)`.
- */
+// The macro supplies the text `PUT LIST(A`. Rescanning joins it to the `);`
+// immediately following the macro reference, completing the PL/I statement.
 // @compiler: true
+// @filename: rescreco.pli
 // @wrap: main
 // @wrapTokens
+//// DCL A FIXED BIN(31) INIT(0);
 //// %DECLARE V CHARACTER;
 //// %V = 'PUT LIST(A';
 //// V);
 
-preprocessor.expectTokens("PUT LIST(A);");
+preprocessor.expectTokens(`
+  DCL A FIXED BIN(31) INIT(0);
+  PUT LIST(A);
+`);

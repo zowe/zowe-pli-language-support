@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// WRITE OPERATOR accepts message text with routing information and can specify a reply
+// area and its maximum length.
 // @compiler: true
+// @filename: writeopr.pli
 // @wrap: main
 //// DCL VALUE FIXED INITIAL(0);
 //// DCL LEN FIXED BIN(31) INITIAL(0);

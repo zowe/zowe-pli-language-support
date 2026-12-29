@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// FORMATTIME accepts an ABSTIME input with date output fields in several formats,
+// including YYYYDDMM and YYYYMMDD.
 // @compiler: true
+// @filename: exfmttim.pli
 // @wrap: main
 //// DCL STR20 CHAR(20);
 //// DCL AREA CHAR(8);

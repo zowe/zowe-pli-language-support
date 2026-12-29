@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - Basic DO i = 1 TO 10
- */
+// The loop captures the TO bound of 2 on entry, so incrementing X inside the body
+// still produces just I = 1 and I = 2.
 // @compiler: true
+// @filename: dot3to.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

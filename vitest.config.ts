@@ -16,9 +16,10 @@
  */
 import { env } from "process";
 import { fileURLToPath } from "url";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type TestUserConfig } from "vitest/config";
+import { getJobcardPath } from "./scripts/jobcard-paths.mts";
 
-export default defineConfig({
+export default defineConfig(async ({ mode }) => ({
   resolve: {
     alias: [
       {
@@ -35,6 +36,15 @@ export default defineConfig({
     ],
   },
   test: {
+    ...(mode === "compiler-listings" && {
+      reporters: [
+        "default",
+        "./packages/language/test/fourslash-harness/listing-reporter.ts",
+      ],
+      env: {
+        TEST_COMPILER_OUTPUT: await getJobcardPath("TEST_COMPILER_OUTPUT"),
+      },
+    }),
     deps: {
       interopDefault: true,
     },
@@ -52,7 +62,7 @@ export default defineConfig({
         },
       },
       {
-        pattern: /packages\/language\/test\/fourslash\/.*\.ts$/,
+        pattern: /packages\/language\/test\/fourslash(?:-invalid)?\/.*\.ts$/,
         testsToRun: (file) => {
           env.HARNESS_TEST_FILE = file;
           return ["packages/language/test/fourslash-harness/execute.test.ts"];
@@ -71,5 +81,5 @@ export default defineConfig({
         functions: 65,
       },
     },
-  },
-});
+  } satisfies TestUserConfig,
+}));

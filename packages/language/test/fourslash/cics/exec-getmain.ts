@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// GETMAIN accepts a pointer destination with LENGTH or FLENGTH and recognizes options
+// for initialization, sharing, and storage keys.
 // @compiler: true
+// @filename: getmain.pli
 // @wrap: main
 //// DCL PTR POINTER;
 //// DCL DATA FIXED INITIAL(0);

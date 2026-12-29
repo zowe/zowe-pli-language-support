@@ -2,6 +2,7 @@ packages:
   - 'packages/*'
 allowBuilds:
   '@vscode/vsce-sign': true
+  '@zowe/secrets-for-zowe-sdk': true
   esbuild: true
   keytar: true
 minimumReleaseAgeExclude:

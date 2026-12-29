@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The one-word %GOTO returns to the loop label while A is nonzero, so the only emitted
+// statement is PUT LIST(0).
 // @compiler: true
+// @filename: dogoto.pli
 // @wrap: main
 // @wrapTokens
 //// %declare A fixed;

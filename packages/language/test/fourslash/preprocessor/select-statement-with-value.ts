@@ -12,9 +12,13 @@
 
 /// <reference path="../framework.ts" />
 
+// A selector value of 42 matches the second WHEN clause, so only its assignment Y = 1
+// is emitted.
 // @compiler: true
+// @filename: selvalue.pli
 // @wrap: main
 // @wrapTokens
+//// DCL (X,Y,Z) FIXED BIN(31);
 //// %VAR = 42;
 //// %SELECT (VAR);
 //// %WHEN (21) DO; X = 1; %END;
@@ -22,4 +26,7 @@
 //// %OTHERWISE DO; Z = 1; %END;
 //// %END;
 
-preprocessor.expectTokens("Y = 1;");
+preprocessor.expectTokens(`
+  DCL (X,Y,Z) FIXED BIN(31);
+  Y = 1;
+`);

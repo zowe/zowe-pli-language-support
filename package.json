@@ -17,6 +17,10 @@
     "test": "vitest",
     "test:fourslash": "vitest run packages/language/test/fourslash-harness/execute.test.ts",
     "coverage": "vitest run --coverage",
+    "extractTestsToCompile": "pnpm extract-compiler-tests",
+    "compileTestsOnMF": "pnpm compile-tests",
+    "verifyWithListings": "pnpm extractTestsToCompile && pnpm compileTestsOnMF --use-configured-output && pnpm test:fourslash --mode compiler-listings",
+    "test:verifyWithListings": "pnpm verifyWithListings",
     "lint": "prettier -c \"**/*.{ts,mts}\"",
     "pretty": "prettier -w \"**/*.{ts,mts}\"",
     "playground": "pnpm --dir packages/playground build",
@@ -24,11 +28,16 @@
     "watch": "tsc -b tsconfig.build.json --watch",
     "license:check": "tsx ./scripts/check-license-headers.mts",
     "license:fix": "tsx ./scripts/check-license-headers.mts --fix",
-    "extract-compiler-tests": "tsx ./scripts/extract-compiler-tests.mts"
+    "extract-compiler-tests": "tsx ./scripts/extract-compiler-tests.mts",
+    "compile-tests": "tsx ./scripts/compile-tests.mts"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
     "@vitest/coverage-v8": "^4.1.11",
+    "@zowe/imperative": "8.43.0",
+    "@zowe/secrets-for-zowe-sdk": "8.39.1",
+    "@zowe/zos-files-for-zowe-sdk": "^8.43.0",
+    "@zowe/zos-jobs-for-zowe-sdk": "8.43.0",
     "glob": "^13.0.6",
     "prettier": "^3.9.6",
     "shx": "~0.4.0",

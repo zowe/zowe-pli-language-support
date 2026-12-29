@@ -14,7 +14,8 @@ import fs from "fs";
 import path from "path";
 import { parseHarnessTestFile } from "./harness-parser";
 import { getWrappers } from "./wrapper";
-import { fourslashPath, getTestFiles } from "./utils";
+import { fixtureSet, getTestFiles, testsPath } from "./utils";
+import { compilerManifest, type CompilerInputs } from "./fixture-sets";
 import { UriUtils } from "../../src/utils/uri";
 import { replaceNamedIndices } from "../utils";
 
@@ -24,8 +25,12 @@ export async function extractCompilerTestFiles(
   const wrappers = getWrappers();
   const files = getTestFiles();
   const skipped: string[] = [];
+  const outputs = new Map<
+    string,
+    { fileName: string; fixture: string; content: string }
+  >();
   for (const relativeFile of files) {
-    const fullPath = path.join(fourslashPath, relativeFile);
+    const fullPath = path.join(testsPath, relativeFile);
     const testFile = await parseHarnessTestFile(relativeFile, fullPath, {
       wrappers,
     });
@@ -35,32 +40,37 @@ export async function extractCompilerTestFiles(
       }
       continue; // Only extract compiler tests
     }
-    // Target path for the generated workspace - based on the test path/name
-    let testTargetPath = path.join(targetDir, relativeFile);
-    if (testTargetPath.endsWith(".ts")) {
-      testTargetPath = testTargetPath.slice(0, -3);
-    }
-    const entries = Array.from(testFile.files.entries());
-    const [[firstFileUri]] = entries;
-    if (!firstFileUri) {
+    if (testFile.files.size === 0) {
       console.warn(`No files found in test ${relativeFile}`);
       continue;
     }
-    const firstFilePath = UriUtils.toFilePath(firstFileUri);
-    const relativeDir = path.dirname(firstFilePath);
     for (const [fileUri, file] of testFile.files) {
-      const fileContent = replaceNamedIndices(file.content).output;
-      // Generate relative path within the test files
-      const currentFilePath = UriUtils.toFilePath(fileUri);
-      const relativePath = path.relative(relativeDir, currentFilePath);
-      // Write the file to the target directory, preserving the relative structure
-      const targetPath = path.join(testTargetPath, relativePath);
-      const targetDirPath = path.dirname(targetPath);
-      await fs.promises.mkdir(targetDirPath, { recursive: true });
-      await fs.promises.writeFile(targetPath, fileContent);
+      const fileName = UriUtils.basename(UriUtils.toUri(fileUri));
+      const key = fileName.toLowerCase();
+      const previous = outputs.get(key);
+      if (previous) {
+        throw new Error(
+          `Duplicate compiler output filename "${fileName}" in ${previous.fixture} and ${relativeFile}.`,
+        );
+      }
+      outputs.set(key, {
+        fileName,
+        fixture: relativeFile,
+        content: replaceNamedIndices(file.content).output,
+      });
     }
-    console.log(`Extracted test ${relativeFile}`);
   }
+  await fs.promises.mkdir(targetDir, { recursive: true });
+  const inputs: CompilerInputs = {};
+  for (const { fileName, fixture, content } of outputs.values()) {
+    await fs.promises.writeFile(path.join(targetDir, fileName), content);
+    if (/\.pli$/i.test(fileName)) inputs[fileName] = fixtureSet(fixture);
+    console.log(`Extracted test ${fixture} to ${fileName}`);
+  }
+  await fs.promises.writeFile(
+    path.join(targetDir, compilerManifest),
+    JSON.stringify(inputs, null, 2) + "\n",
+  );
   if (skipped.length) {
     console.warn(
       `The following tests were explicitly marked as skipped and were not extracted:\n${skipped

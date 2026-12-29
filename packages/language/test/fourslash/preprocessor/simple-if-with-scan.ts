@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The true branch assigns 123 to the macro variable A, and activating it afterward
+// emits PUT LIST(123).
 // @compiler: true
+// @filename: ifscan.pli
 // @wrap: main
 // @wrapTokens
 //// %IF 1 %THEN DO;

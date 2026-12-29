@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// LINK accepts a target program alone or with data passed through a communication
+// area, a channel, or an input message.
 // @compiler: true
+// @filename: execlink.pli
 // @wrap: main
 //// DCL DFHCOMMAREA AREA;
 //// DCL AREA AREA;

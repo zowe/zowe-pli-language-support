@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// RETRIEVE accepts INTO and SET for retrieved data, as well as REATTACH and SUBEVENT
+// forms that request event information.
 // @compiler: true
+// @filename: retrieve.pli
 // @wrap: main
 //// DCL FILE FIXED INITIAL(0);
 //// DCL PTR POINTER;

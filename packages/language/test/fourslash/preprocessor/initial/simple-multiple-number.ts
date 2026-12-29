@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The scalar macro initializer lists 1, 2, 3, 4, and 5, and the generated PUT
+// statement uses the first value, 1.
 // @compiler: true
+// @filename: simpmnum.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A FIXED INIT(1, 2, 3, 4, 5);

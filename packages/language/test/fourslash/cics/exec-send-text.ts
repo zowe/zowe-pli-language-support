@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// SEND TEXT accepts a source buffer and optional length, together with terminal
+// options such as cursor position, form feed, and erase.
 // @compiler: true
+// @filename: sendtext.pli
 // @wrap: main
 //// DCL AREA FIXED INITIAL(0);
 //// DCL WRONG FIXED INITIAL(0);

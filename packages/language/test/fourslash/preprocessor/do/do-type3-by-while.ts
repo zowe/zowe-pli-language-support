@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - Complex DO with BY and WHILE
- */
+// The counter steps from 10 to 20, and the WHILE condition prevents the next value of
+// 30 from being emitted.
 // @compiler: true
+// @filename: dot3bywh.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

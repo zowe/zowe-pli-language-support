@@ -12,7 +12,10 @@
 
 /// <reference path="../../../framework.ts" />
 
+// ANSWER evaluates the built-in Counter and inserts the five-digit value 00001 into
+// the generated assignment.
 // @compiler: true
+// @filename: bltinmac.pli
 //// %MYMACRO: PROC;
 ////   ANSWER (Counter);
 //// %END;

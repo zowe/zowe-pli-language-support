@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// ENQ accepts a named resource, its optional length, and the UOW, TASK, or MAXLIFETIME
+// options for the lock.
 // @compiler: true
+// @filename: execenq.pli
 // @wrap: main
 //// DCL RES CHAR(8) INITIAL('RES');
 //// DCL LEN FIXED BIN(15) INITIAL(0);

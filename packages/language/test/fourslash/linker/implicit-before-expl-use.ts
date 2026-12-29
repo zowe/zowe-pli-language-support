@@ -12,10 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration before explicit and usage.
- */
+// An assignment to C and a subsequent PUT LIST(C) both resolve to the FIXED
+// declaration that follows them.
 // @compiler: true
+// @filename: impbfuse.pli
 // @wrap: main
 //// <|1>C = 1;
 //// PUT LIST(<|1>C);

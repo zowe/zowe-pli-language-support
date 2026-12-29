@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// A %DO SKIP around a nested FOREVER loop suppresses its declaration and leaves the
+// generated loop body empty.
 // @compiler: true
+// @filename: sknouter.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

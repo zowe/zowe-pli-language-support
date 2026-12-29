@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The WHILE loop emits PUT statements for X = 1, 2, and 3, and stops when the
+// increment raises X to 4.
 // @compiler: true
+// @filename: dowhile.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

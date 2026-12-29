@@ -12,12 +12,13 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * Do skip forever nested with leave.
- */
+// Skipping the outer FOREVER loop also skips the nested loop and both counter updates,
+// so the generated assignment sets X to zero.
 // @compiler: true
+// @filename: skfnlve.pli
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31);
 //// %DCL VAR FIXED;
 //// %VAR = 0;
 //// %outer: DO SKIP; FOREVER;
@@ -29,4 +30,7 @@
 //// %END;
 //// X = VAR;
 
-preprocessor.expectTokens(" X = 0;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31);
+  X = 0;
+`);

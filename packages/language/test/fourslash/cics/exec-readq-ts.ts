@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// READQ TS accepts QUEUE or QNAME and can select a particular queue item or request
+// the number of items.
 // @compiler: true
+// @filename: readqts.pli
 // @wrap: main
 //// DCL QAREA FIXED BIN(15) INIT(0);
 //// DCL NAREA FIXED BIN(15) INIT(0);

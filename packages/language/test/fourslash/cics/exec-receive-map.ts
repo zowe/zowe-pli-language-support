@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// RECEIVE MAP accepts a map name alone or with a destination area, a returned pointer,
+// or a terminal partition.
 // @compiler: true
+// @filename: recvmap.pli
 // @wrap: main
 //// DCL AREA FIXED INITIAL(0);
 //// DCL LEN FIXED BIN(15) INITIAL(0);

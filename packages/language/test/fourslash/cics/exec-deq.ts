@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// DEQ accepts a named resource with an optional length and recognizes UOW, TASK, and
+// MAXLIFETIME as lock lifetime options.
 // @compiler: true
+// @filename: execdeq.pli
 // @wrap: main
 //// DCL NAME CHAR(8) INITIAL('NAME');
 //// DCL LEN FIXED BIN(15) INITIAL(0);

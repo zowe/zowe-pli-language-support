@@ -14,7 +14,10 @@ out/
 scripts/*
 !scripts/*.mts
 !scripts/*.ts
+!scripts/jobcard/
+/scripts/jobcard/values.json
 coverage/
+/fourslash-report/
 !img/*
 **/pli.merged.json
 MISSING-TOKENS.md

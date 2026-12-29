@@ -14,7 +14,10 @@ import { Location, tokenToRange } from "../language-server/types";
 import { Token } from "../parser/tokens";
 import {
   Bound,
+  DeclarationAttribute,
   DeclaredItem,
+  DefineAliasStatement,
+  DefineStructureStatement,
   getContainer,
   iterateReferenceNodes,
   LocatorCall,
@@ -43,9 +46,11 @@ import {
   checkRedeclaration,
   getPriorityReferenceElement,
   reiterateSymbols,
+  SymbolTable,
 } from "./symbol-table";
 import { DiagnosticCategory } from "../validation/diagnostics-store";
 import { largePush, MultiMap } from "../utils/collections";
+import { DeclaredItemParser } from "./declared-item-parser";
 
 function getParentStatement(node: SyntaxNode): Statement {
   if (node.container?.kind === SyntaxKind.Statement) {
@@ -521,10 +526,205 @@ function adoptSurroundingStatement(
   return false;
 }
 
+/**
+ * The member names of each typed structure (`DEFINE STRUCTURE`) that a handle reference has
+ * been resolved against, built on first use during a single linking pass.
+ */
+type TypedStructureMembers = Map<DefineStructureStatement, SymbolTable>;
+
+/**
+ * The `=>` locator whose handle a reference is looked up through, i.e. when the reference is
+ * (part of) the member name right after `=>`: both `B` and `C` in `H=>B.C`, but not `H`.
+ */
+function getHandleLocator(reference: Reference): LocatorCall | undefined {
+  if (reference.owner.kind !== SyntaxKind.ReferenceItem) {
+    return undefined;
+  }
+  let memberCall = reference.owner.container;
+  if (memberCall?.kind !== SyntaxKind.MemberCall) {
+    return undefined;
+  }
+  // `H=>B.C` nests `B` as the `previous` member call of `C`; walk up to the outermost one.
+  while (memberCall.container?.kind === SyntaxKind.MemberCall) {
+    memberCall = memberCall.container;
+  }
+  const locator = memberCall.container;
+  if (
+    locator?.kind === SyntaxKind.LocatorCall &&
+    locator.handle &&
+    locator.element === memberCall
+  ) {
+    return locator;
+  }
+  return undefined;
+}
+
+/**
+ * The attributes of a declared variable, including those factored out to enclosing items,
+ * e.g. the `HANDLE T` in `DCL (H1, H2) HANDLE T;`.
+ */
+function* getDeclaredAttributes(
+  item: SyntaxNode | null,
+): Iterable<DeclarationAttribute> {
+  while (item?.kind === SyntaxKind.DeclaredItem) {
+    yield* item.attributes;
+    item = item.container;
+  }
+}
+
+/**
+ * The definition of the structure type that a resolved type reference names. A type may be
+ * defined first as an unspecified structure (`DEFINE STRUCTURE 1 T;`), which consists of just
+ * its name, and later with its members; that later definition is the one to look into.
+ */
+function getStructureDefinition(
+  typeReference: Reference,
+): DefineStructureStatement | undefined {
+  let unspecified: DefineStructureStatement | undefined;
+  for (const node of iterateReferenceNodes(typeReference)) {
+    const structure = getContainer(node, SyntaxKind.DefineStructureStatement);
+    if (structure && structure.items.length > 1) {
+      return structure;
+    }
+    unspecified ??= structure ?? undefined;
+  }
+  return unspecified;
+}
+
+/**
+ * The structure type a variable with the given attributes is a handle to: either through
+ * its own `HANDLE(T)` attribute, or through `TYPE(A)` of an alias `DEFINE ALIAS A HANDLE(T);`.
+ */
+function getHandleStructureType(
+  unit: CompilationUnit,
+  attributes: Iterable<DeclarationAttribute>,
+  reporter: LinkerErrorReporter,
+  typedStructures: TypedStructureMembers,
+  visitedAliases: Set<DefineAliasStatement> = new Set(),
+): DefineStructureStatement | undefined {
+  for (const attribute of attributes) {
+    if (attribute.kind === SyntaxKind.HandleAttribute) {
+      if (!attribute.type) {
+        return undefined;
+      }
+      resolveReference(unit, attribute.type, reporter, typedStructures);
+      return getStructureDefinition(attribute.type);
+    }
+    if (attribute.kind === SyntaxKind.TypeAttribute) {
+      if (!attribute.type) {
+        return undefined;
+      }
+      resolveReference(unit, attribute.type, reporter, typedStructures);
+      const alias = attribute.type.node;
+      if (
+        alias?.kind !== SyntaxKind.DefineAliasStatement ||
+        visitedAliases.has(alias)
+      ) {
+        return undefined;
+      }
+      visitedAliases.add(alias);
+      return getHandleStructureType(
+        unit,
+        alias.attributes,
+        reporter,
+        typedStructures,
+        visitedAliases,
+      );
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The structure type that the handle on the left of a `=>` locator points to, or `undefined`
+ * when it cannot be determined (the handle is unresolved or not declared as a handle).
+ */
+function getHandleTarget(
+  unit: CompilationUnit,
+  locator: LocatorCall,
+  reporter: LinkerErrorReporter,
+  typedStructures: TypedStructureMembers,
+): DefineStructureStatement | undefined {
+  // The handle itself is the last name before `=>`, e.g. `H` in `S.H=>B`. It is iterated
+  // after the member following `=>`, so it is usually not resolved yet.
+  const handleReference = locator.previous?.element?.element?.ref;
+  if (!handleReference) {
+    return undefined;
+  }
+  resolveReference(unit, handleReference, reporter, typedStructures);
+  const handle = handleReference.node;
+  if (handle?.kind !== SyntaxKind.DeclaredVariable) {
+    return undefined;
+  }
+  return getHandleStructureType(
+    unit,
+    getDeclaredAttributes(handle.container),
+    reporter,
+    typedStructures,
+  );
+}
+
+function getTypedStructureMembers(
+  unit: CompilationUnit,
+  structure: DefineStructureStatement,
+  typedStructures: TypedStructureMembers,
+): SymbolTable {
+  let members = typedStructures.get(structure);
+  if (!members) {
+    members = new SymbolTable();
+    // Problems in the declaration itself are not this reference's to report.
+    const silentReporter = new LinkerErrorReporter(unit, () => {});
+    const declarations = DeclaredItemParser.parse(
+      structure.items,
+      silentReporter,
+    );
+    for (const [name, node] of declarations.entries()) {
+      members.addSymbolDeclaration(name, node);
+    }
+    typedStructures.set(structure, members);
+  }
+  return members;
+}
+
+/**
+ * Resolves the member name after a `=>` locator. The names in a typed structure form their
+ * own name space, so they are looked up among the members of the structure type the handle
+ * points to - not in the enclosing scopes. Any member can follow `=>`, including the level-1
+ * name of the type itself.
+ */
+function resolveHandleMember(
+  unit: CompilationUnit,
+  reference: Reference,
+  structure: DefineStructureStatement,
+  reporter: LinkerErrorReporter,
+  typedStructures: TypedStructureMembers,
+) {
+  const qualifiedName = getQualifiedName(reference);
+  const members = getTypedStructureMembers(unit, structure, typedStructures);
+  const matchingSymbols = [
+    ...(members.getExplicitSymbols(qualifiedName) ?? []),
+  ];
+  if (checkRedeclaration(matchingSymbols)) {
+    reporter.reportAmbiguousReference(
+      reference,
+      qualifiedName.toReversed().join("."),
+      matchingSymbols,
+    );
+  }
+
+  const symbol = matchingSymbols[0];
+  if (!symbol) {
+    reference.node = null;
+    return;
+  }
+  assignReference(unit, reference, symbol, matchingSymbols);
+}
+
 function resolveReference(
   unit: CompilationUnit,
   reference: Reference,
   reporter: LinkerErrorReporter,
+  typedStructures: TypedStructureMembers,
 ) {
   if (reference.node === null || reference.node !== undefined) {
     return;
@@ -536,6 +736,27 @@ function resolveReference(
   }
   if (!scope) {
     return;
+  }
+
+  const handleLocator = getHandleLocator(reference);
+  if (handleLocator) {
+    const structure = getHandleTarget(
+      unit,
+      handleLocator,
+      reporter,
+      typedStructures,
+    );
+    if (structure) {
+      resolveHandleMember(
+        unit,
+        reference,
+        structure,
+        reporter,
+        typedStructures,
+      );
+      return;
+    }
+    // The handle's type is unknown: fall back to resolving the name in scope.
   }
 
   const qualifiedName = getQualifiedName(reference);
@@ -568,9 +789,10 @@ export function resolveReferences(unit: CompilationUnit): void {
   // These are usually references in TYPE and LIKE attributes
   // Since these influence the symbol table and scoping of other symbols,
   // we need to also restart the symbol table generation.
+  const typedStructures: TypedStructureMembers = new Map();
   const nodesToReprocess = new Set<SyntaxNode>();
   for (const prioReference of unit.referencesCache.priorityReferences()) {
-    resolveReference(unit, prioReference, reporter);
+    resolveReference(unit, prioReference, reporter, typedStructures);
     unit.referencesCache.addInverse(prioReference);
     const node = getNodeToReprocess(prioReference);
     if (node) {
@@ -584,8 +806,11 @@ export function resolveReferences(unit: CompilationUnit): void {
   reiterateSymbols(unit, nodesToReprocess);
 
   // The symbol table is now completely built, we can resolve all other references.
+  // Member tables built during the priority pass may predate the resolution of TYPE
+  // attributes inside those structures, so they are built again from here on.
+  typedStructures.clear();
   for (const normalReference of unit.referencesCache.normalReferences()) {
-    resolveReference(unit, normalReference, reporter);
+    resolveReference(unit, normalReference, reporter, typedStructures);
     // Add the reference to the reverse map so we can use it for LSP services
     unit.referencesCache.addInverse(normalReference);
   }

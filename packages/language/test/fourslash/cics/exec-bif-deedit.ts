@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// BIF DEEDIT accepts a field on its own and also accepts an explicit LENGTH for that
+// same field.
 // @compiler: true
+// @filename: bifdeedt.pli
 // @wrap: main
 //// DCL LEN FIXED BIN(15) INITIAL(0);
 //// DCL AREA FIXED INITIAL(0);

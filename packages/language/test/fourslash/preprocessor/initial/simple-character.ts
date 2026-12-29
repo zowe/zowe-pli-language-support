@@ -12,10 +12,17 @@
 
 /// <reference path="../../framework.ts" />
 
+// The character macro A holds the text Y, so its expansion makes PUT LIST refer to the
+// declared PL/I variable Y.
 // @compiler: true
+// @filename: simpchar.pli
 // @wrap: main
 // @wrapTokens
+//// DCL Y CHAR(1) INIT('Y');
 //// %DECLARE A CHAR INIT('Y');
 //// PUT LIST(A);
 
-preprocessor.expectTokens("PUT LIST(Y);");
+preprocessor.expectTokens(`
+  DCL Y CHAR(1) INIT('Y');
+  PUT LIST(Y);
+`);

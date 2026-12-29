@@ -12,11 +12,12 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Implicit declaration qualified disallowed.
- */
+// The B in the assignment A.B = 1 resolves to the level-2 member B declared under A.
+// undeclared-qualified-name.ts checks the diagnostic for the same assignment without a declaration.
 // @compiler: true
+// @filename: impqdeny.pli
 // @wrap: main
-//// <|A.B|> = 1;
+//// DCL 1 A, 2 <|1:B|> FIXED BIN(31);
+//// A.<|1>B = 1;
 
-verify.expectExclusiveDiagnosticsAt("A.B", code.Severe.IBM1623I);
+linker.expectLinks();

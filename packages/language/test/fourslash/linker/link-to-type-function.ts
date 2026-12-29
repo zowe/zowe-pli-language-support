@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The type argument T in FIRST(:T:) resolves to the package's ordinal type, and the
+// call produces no diagnostic on FIRST.
 // @compiler: true
+// @filename: lnktypfn.pli
 //// TEST_PCK: PACKAGE;
 //// DEFINE ORDINAL <|1:T|>(A, B);
 //// TEST: PROC;

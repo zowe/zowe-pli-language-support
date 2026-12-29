@@ -11,6 +11,7 @@
  */
 
 import { describe, expect, test } from "vitest";
+import { Db2SqlPreprocessor } from "preprocessor-db2";
 import { parseListFile } from "./list-file-parser";
 
 const minimalListFileContent = `
@@ -59,6 +60,33 @@ const minimalListFileContent = `
 `;
 
 const result = parseListFile(minimalListFileContent);
+
+test.each([
+  "SQL Preprocessor Messages",
+  "SQL (Built:20250321) Preprocessor Messages",
+])("attributes messages under %s to Db2", (header) => {
+  const listing = `- ${header}
+0 Message       Line.File Message Description
+0 IBM3500I E       4.0    DSNH016I DSNHPARS LINE 4 COL 20  "=" REQUIRED`;
+  expect(parseListFile(listing).compilerMessages).toEqual([
+    {
+      code: "IBM3500I",
+      severity: "E",
+      position: { line: 4, file: 0 },
+      source: Db2SqlPreprocessor.Name,
+      description: 'DSNH016I DSNHPARS LINE 4 COL 20  "=" REQUIRED',
+    },
+  ]);
+});
+
+test("reads each component return code and its total and suppressed message counts", () => {
+  expect(result.components).toEqual([
+    { name: "MACRO", rc: 8, total: 1, suppressed: 0 },
+    { name: "SQL", rc: 0, total: 1, suppressed: 1 },
+    { name: "Compiler", rc: 12, total: 3, suppressed: 1 },
+  ]);
+  expect(parseListFile("0 Compiler Source").components).toEqual([]);
+});
 
 describe("parseListFile - compiler source", () => {
   test("extracts source lines", () => {

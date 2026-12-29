@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// SEND PAGE accepts options for retaining or releasing a page, supplying a trailer,
+// and controlling automatic paging.
 // @compiler: true
+// @filename: sendpage.pli
 // @wrap: main
 //// DCL ID CHAR(4) INITIAL('0000');
 //// DCL AREA CHAR(4) INITIAL('    ');

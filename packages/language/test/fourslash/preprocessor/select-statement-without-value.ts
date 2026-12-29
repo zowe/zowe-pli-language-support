@@ -12,9 +12,13 @@
 
 /// <reference path="../framework.ts" />
 
+// In a %SELECT without a selector expression, the first WHEN condition is false and
+// the second is true, so Y is assigned 1.
 // @compiler: true
+// @filename: selnoval.pli
 // @wrap: main
 // @wrapTokens
+//// DCL (X,Y) FIXED BIN(31);
 //// %FAL = 0;
 //// %TRU = 1;
 //// %SELECT;
@@ -22,4 +26,7 @@
 //// %WHEN (TRU) DO; Y = 1; %END;
 //// %END;
 
-preprocessor.expectTokens("Y = 1;");
+preprocessor.expectTokens(`
+  DCL (X,Y) FIXED BIN(31);
+  Y = 1;
+`);

@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The preprocessor skips the invalid text and the increment inside %DO SKIP, so the
+// following PUT statement still contains 1.
 // @compiler: true
+// @filename: skigninv.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

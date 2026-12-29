@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// PUSH HANDLE and POP HANDLE are recognized as a pair for saving and restoring the
+// current CICS handlers.
 // @compiler: true
+// @filename: pushpoph.pli
 // @wrap: main
 //// EXEC CICS PUSH HANDLE;
 //// EXEC CICS POP HANDLE;

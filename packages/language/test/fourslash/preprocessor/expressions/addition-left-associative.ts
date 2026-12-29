@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The macro expression 1 + 2 + 3 + 4 expands to a single numeric value of 10 in the
+// PUT statement.
 // @compiler: true
+// @filename: addleft.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

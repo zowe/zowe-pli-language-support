@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The WHILE condition is initially true, and %DO SKIP still suppresses every
+// declaration in the loop body.
 // @compiler: true
+// @filename: skwhile.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

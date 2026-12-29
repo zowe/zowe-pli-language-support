@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// HANDLE CONDITION accepts MAPFAIL(FAIL), where FAIL names the PL/I label that handles
+// the condition.
 // @compiler: true
+// @filename: hndlcond.pli
 // @wrap: main
 //// DCL FAIL FIXED;
 //// EXEC CICS HANDLE CONDITION MAPFAIL(FAIL);

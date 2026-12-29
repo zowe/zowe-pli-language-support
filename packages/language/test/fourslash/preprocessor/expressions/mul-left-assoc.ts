@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * Multiplication left associative.
- */
+// Chained multiplication is left-associative. The macro expression 2 * 3 * 4 expands
+// to 24 in the PUT statement.
 // @compiler: true
+// @filename: mulleft.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

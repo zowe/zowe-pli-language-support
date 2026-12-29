@@ -1,0 +1,12 @@
+{
+  "PROFILE": "your-zosmf-profile",
+  "DATASET_NAME": "YOURHLQ.COBOL.TESTS",
+  "MODEL_DATASET": "YOURHLQ.COBOL.MODEL",
+  "MEMBER_NAME": "EXECALOC",
+  "JOBACCT": "ACCOUNT",
+  "ACCT": "USERID",
+  "JOBNAME": "ALOCJCL",
+  "PREPROCESSOR": "NONE",
+  "GENERATED_SRC":  "out/compiler-tests/source",
+  "TEST_COMPILER_OUTPUT":  "out/compiler-tests/listings"
+}

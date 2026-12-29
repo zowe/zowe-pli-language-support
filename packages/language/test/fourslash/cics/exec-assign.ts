@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// ASSIGN accepts requests for individual task attributes and can return ABCODE and
+// ABDUMP through separate fields in the same command.
 // @compiler: true
+// @filename: execasgn.pli
 // @wrap: main
 //// DCL CHAR CHAR INITIAL('8');
 //// DCL STR CHAR(8) INITIAL('8');

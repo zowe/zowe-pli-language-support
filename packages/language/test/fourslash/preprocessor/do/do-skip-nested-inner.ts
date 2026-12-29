@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The inner %DO SKIP contributes no declaration, and the surrounding group still emits
+// PUT LIST(1).
 // @compiler: true
+// @filename: skninner.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

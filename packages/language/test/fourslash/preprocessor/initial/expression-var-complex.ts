@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// B is initialized from A + 2, so the earlier initializer A = 40 makes the generated
+// PUT statement contain 42.
 // @compiler: true
+// @filename: expvcmpl.pli
 // @wrap: main
 // @wrapTokens
 //// %DECLARE A FIXED INIT(40);

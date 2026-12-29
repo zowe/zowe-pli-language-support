@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// In 2 + 3 * 4 - 5 the multiplication takes precedence, so the generated PUT statement
+// receives 9.
 // @compiler: true
+// @filename: mixoppre.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

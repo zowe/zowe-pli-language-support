@@ -12,11 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Must find declaration in SELECT/WHEN construct
- */
-
+// The BFSTRING used by PUT inside the WHEN group resolves to the declaration in that
+// same group.
 // @compiler: true
+// @filename: selwhen.pli
 // @wrap: main
 //// SELECT (123);
 ////    WHEN (123)

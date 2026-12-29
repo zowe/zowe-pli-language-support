@@ -12,10 +12,13 @@
 
 /// <reference path="../../framework.ts" />
 
+// The fourth element of a character macro array has no initializer and expands to
+// empty text after the literal 'e'.
 // @compiler: true
+// @filename: archpart.pli
 // @wrap: main
 // @wrapTokens
-//// %DECLARE A(4) CHAR INIT('a', 'b', 'c');
+//// %DECLARE A(4) CHAR INIT('''a''', '''b''', '''c''');
 //// %A1 = A(1);
 //// %A2 = A(2);
 //// %A3 = A(3);
@@ -24,4 +27,4 @@
 //// PUT LIST(A1, A2, A3, 'e' A4);
 
 // Should initialize missing values to an empty string
-preprocessor.expectTokens("PUT LIST(a, b, c, 'e');");
+preprocessor.expectTokens("PUT LIST('a', 'b', 'c', 'e');");

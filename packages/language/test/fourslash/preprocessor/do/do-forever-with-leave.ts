@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The unconditional %LEAVE skips the source text that follows it in the FOREVER loop,
+// leaving only the declaration DCL A CHARACTER.
 // @compiler: true
+// @filename: dofleave.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL VAR CHARACTER;

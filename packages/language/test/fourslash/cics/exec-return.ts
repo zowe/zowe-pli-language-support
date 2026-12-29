@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// RETURN can end the task on its own or name the next transaction with TRANSID and
+// pass data in a communication area or channel.
 // @compiler: true
+// @filename: exreturn.pli
 // @wrap: main
 //// DCL COMMAREA AREA;
 //// DCL AREA AREA;

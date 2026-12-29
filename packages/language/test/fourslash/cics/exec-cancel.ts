@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// CANCEL accepts a request ID qualified by SYSID or TRANSID, and separate forms
+// identify a named activity, an acquired activity, or an acquired process.
 // @compiler: true
+// @filename: execcncl.pli
 // @wrap: main
 //// DCL ID CHAR(8) INITIAL('0');
 //// DCL NAME CHAR(4) INITIAL('NAME');

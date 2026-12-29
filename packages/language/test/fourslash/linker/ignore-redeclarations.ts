@@ -12,15 +12,14 @@
 
 /// <reference path="../framework.ts" />
 
-/**
- * Must ignore redeclarations
- */
-
+// Both PUT statements refer to the same explicitly declared ABC, even though each
+// reference occurs at a different source position.
+// references-after-redeclaration.ts exercises the duplicate declaration.
 // @compiler: true
+// @filename: ignredcl.pli
 // @wrap: main
 //// DCL <|1:ABC|> CHAR(8);
 //// PUT LIST(<|1>ABC);
-//// DCL ABC CHAR(8);
 //// PUT LIST(<|1>ABC);
 
 linker.expectLinks();

@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The loop emits the current value before incrementing X, so UNTIL(X > 3) leaves three
+// PUT statements containing 1, 2, and 3.
 // @compiler: true
+// @filename: dountil.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

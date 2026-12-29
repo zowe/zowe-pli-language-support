@@ -12,11 +12,14 @@
 
 /// <reference path="../framework.ts" />
 
+// DELETE CONTAINER accepts a container name on its own or qualified by an activity, a
+// process, or a channel.
 // @compiler: true
+// @filename: delcont.pli
 // @wrap: main
 //// DCL NAME CHAR(16) INITIAL('NAME');
 //// EXEC CICS DELETE CONTAINER(NAME);
-//// EXEC CICS DELETE CONTAINER(NAME) ACTIVITY(1);
+//// EXEC CICS DELETE CONTAINER(NAME) ACTIVITY(NAME);
 //// EXEC CICS DELETE CONTAINER(NAME) ACQACTIVITY;
 //// EXEC CICS DELETE CONTAINER(NAME) PROCESS;
 //// EXEC CICS DELETE CONTAINER(NAME) ACQPROCESS;

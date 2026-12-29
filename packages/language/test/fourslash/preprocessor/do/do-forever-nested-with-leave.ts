@@ -12,9 +12,13 @@
 
 /// <reference path="../../framework.ts" />
 
+// A %LEAVE naming the outer loop exits both nested FOREVER loops after their counters
+// have added 1 and 2 to VAR.
 // @compiler: true
+// @filename: dofnwlve.pli
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31);
 //// %DCL VAR FIXED;
 //// %VAR = 0;
 //// %outer: DO FOREVER;
@@ -26,4 +30,7 @@
 //// %END;
 //// X = VAR;
 
-preprocessor.expectTokens(" X = 3;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31);
+  X = 3;
+`);

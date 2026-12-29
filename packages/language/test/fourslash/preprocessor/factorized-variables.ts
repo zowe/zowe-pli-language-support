@@ -12,12 +12,19 @@
 
 /// <reference path="../framework.ts" />
 
+// The null macro statement between A and B lets their character values join into the
+// single PL/I identifier HelloWorld.
 // @compiler: true
+// @filename: factvars.pli
 // @wrap: main
 // @wrapTokens
+//// DCL HELLOWORLD FIXED BIN(31);
 //// %declare (A, B) character;
 //// %A = 'Hello';
 //// %B = 'World';
 //// A%;B = 123;
 
-preprocessor.expectTokens("HelloWorld = 123;");
+preprocessor.expectTokens(`
+  DCL HELLOWORLD FIXED BIN(31);
+  HelloWorld = 123;
+`);

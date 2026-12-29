@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The macro value 'HELLO' equals the comparison literal, so the THEN branch emits PUT
+// LIST('CORRECT').
 // @compiler: true
+// @filename: ifstrcmp.pli
 // @wrap: main
 // @wrapTokens
 //// %A = 'HELLO';

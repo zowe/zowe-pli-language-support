@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// ALLOCATE can identify its target by SYSID, PARTNER, or SESSION, and the partner
+// examples exercise NOQUEUE and STATE.
 // @compiler: true
+// @filename: execaloc.pli
 // @wrap: main
 ////  DCL NAME CHAR(8) INITIAL('NAME');
 //// DCL CVDA FIXED BIN(31) INITIAL(0);

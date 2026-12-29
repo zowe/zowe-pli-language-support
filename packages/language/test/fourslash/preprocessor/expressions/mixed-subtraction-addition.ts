@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// The macro evaluates 10 + 5 - 3 + 2 from left to right and substitutes 14 into the
+// PUT statement.
 // @compiler: true
+// @filename: mixsubad.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

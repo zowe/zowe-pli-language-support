@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO with BY before TO
- */
+// The macro loop accepts BY before TO and expands its PUT statement twice, first with
+// 5 and then with 10.
 // @compiler: true
+// @filename: dot3byto.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

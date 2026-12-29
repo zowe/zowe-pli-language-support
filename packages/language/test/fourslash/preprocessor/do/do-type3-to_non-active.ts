@@ -12,20 +12,19 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO without explicit loop variable declaration
- *
- * This will implicitly declare an incactive loop variable I (and set it to 1).
- * In this test, we don't activate the loop variable such it is not substituted by its value.
- */
+// The implicit macro counter stays inactive, so both iterations emit PUT LIST(I)
+// referencing the PL/I variable I.
 // @compiler: true
+// @filename: t3tonoac.pli
 // @wrap: main
 // @wrapTokens
+//// DCL I FIXED BIN(31) INIT(0);
 //// %DO I = 1 TO 2;
 ////   PUT LIST(I);
 //// %END;
 
 preprocessor.expectTokens(`
+  DCL I FIXED BIN(31) INIT(0);
   PUT LIST(I);
   PUT LIST(I);
 `);

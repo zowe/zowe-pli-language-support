@@ -12,7 +12,10 @@
 
 /// <reference path="../../../framework.ts" />
 
+// ANSWER explicitly evaluates a deactivated macro procedure and inserts the
+// declaration DCL DEACTIVATED FIXED into the program.
 // @compiler: true
+// @filename: deactmac.pli
 //// %Deactivated_macro: procedure returns( character );
 ////   return( 'DCL DEACTIVATED FIXED;' );
 //// %end;

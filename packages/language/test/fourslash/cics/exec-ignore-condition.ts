@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// IGNORE CONDITION accepts MAPFAIL on its own, allowing the condition to be named
+// without a handler label.
 // @compiler: true
+// @filename: igncond.pli
 // @wrap: main
 //// EXEC CICS IGNORE CONDITION MAPFAIL;
 

@@ -12,7 +12,10 @@
 
 /// <reference path="../framework.ts" />
 
+// The character macro holds the text '123', which is rescanned as the numeric literal
+// 123 in the assignment to WHAT.
 // @compiler: true
+// @filename: scanasgn.pli
 // @wrap: main
 // @wrapTokens
 //// DCL WHAT FIXED;

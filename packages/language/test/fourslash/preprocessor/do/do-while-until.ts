@@ -12,7 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
+// With WHILE followed by UNTIL, the loop emits the three positive values through 3 and
+// stops when X exceeds 3.
 // @compiler: true
+// @filename: dowhlunt.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL X FIXED;

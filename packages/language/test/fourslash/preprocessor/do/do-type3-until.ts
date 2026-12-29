@@ -12,10 +12,10 @@
 
 /// <reference path="../../framework.ts" />
 
-/**
- * DO Type 3 - DO with UNTIL condition
- */
+// The indexed loop emits PUT statements for 1, 2, and 3 before UNTIL ends the loop at
+// I = 3.
 // @compiler: true
+// @filename: dot3untl.pli
 // @wrap: main
 // @wrapTokens
 //// %DCL I FIXED;

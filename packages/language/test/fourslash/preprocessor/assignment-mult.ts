@@ -12,12 +12,19 @@
 
 /// <reference path="../framework.ts" />
 
+// Starting from 5, the macro assignment A *= 8 must expand to the PL/I assignment X =
+// 40.
 // @compiler: true
+// @filename: asgnmult.pli
 // @wrap: main
 // @wrapTokens
+//// DCL X FIXED BIN(31);
 //// %DCL A FIXED;
 //// %A = 5;
 //// %A *= 8;
 //// X = A;
 
-preprocessor.expectTokens("X = 40;");
+preprocessor.expectTokens(`
+  DCL X FIXED BIN(31);
+  X = 40;
+`);
