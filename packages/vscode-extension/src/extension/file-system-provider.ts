@@ -11,15 +11,31 @@
  */
 
 import * as vscode from "vscode";
-import { BaseLanguageClient } from "vscode-languageclient";
+import {
+  BaseLanguageClient,
+  DidChangeWatchedFilesNotification,
+  FileChangeType,
+} from "vscode-languageclient";
 import { Messages } from "../common/messages";
 import { onRequest } from "./messages";
 import { FileType, UriUtils } from "pli-language";
+import {
+  datasetViewScheme,
+  readDataset,
+  registerDatasetViews,
+} from "./dataset-text";
 
-export function registerFileSystemProvider(client: BaseLanguageClient): void {
+export function registerFileSystemProvider(
+  client: BaseLanguageClient,
+): vscode.Disposable {
+  onRequest(client, Messages.ReadDataset, (uriString) =>
+    readDataset(vscode.Uri.parse(uriString)),
+  );
   onRequest(client, Messages.ReadFile, async (uriString: string) => {
     const uri = vscode.Uri.parse(uriString);
     try {
+      if (uri.scheme === datasetViewScheme)
+        return (await readDataset(uri)).text;
       const data = await vscode.workspace.fs.readFile(uri);
       const textDecoder = new TextDecoder();
       return textDecoder.decode(data);
@@ -81,5 +97,11 @@ export function registerFileSystemProvider(client: BaseLanguageClient): void {
     // For some reason, the FileType from vscode is not compatible with the one from pli-language
     // Even though they are structurally the same
     return result as unknown as [string, FileType][];
+  });
+  return registerDatasetViews((uri) => {
+    if (!client.isRunning()) return;
+    void client.sendNotification(DidChangeWatchedFilesNotification.type, {
+      changes: [{ uri: uri.toString(), type: FileChangeType.Changed }],
+    });
   });
 }

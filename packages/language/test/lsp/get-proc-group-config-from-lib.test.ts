@@ -39,6 +39,28 @@ async function setupConfig(
 }
 
 describe("Process group library path matching", () => {
+  test("direct Zowe opens match the full profile and data set in both layouts", async () => {
+    const config = await setupConfig(["APP.PLI", "zowe-ds:/DEV/APP.PLI"]);
+    const match = (path: string) =>
+      config.getProcessGroupConfigFromLib(UriUtils.toUri("zowe-ds:/" + path));
+    expect(match("DEV/APP.PLI/ADDLEFT.pli")).toBeDefined();
+    expect(match("DEV/app.pli(ADDLEFT)")).toBeDefined();
+    expect(match("OTHER/APP.PLI/ADDLEFT.pli")).toBeUndefined();
+    expect(match("dev/APP.PLI/ADDLEFT.pli")).toBeUndefined();
+    expect(match("DEV/APP.PLI2(ADDLEFT)")).toBeUndefined();
+    expect(match("DEV/APP.PLI")).toBeUndefined();
+  });
+
+  test("a decoded view is the same library file as its Zowe member", async () => {
+    const config = await setupConfig(["zowe-ds:/DEV/APP.PLI"]);
+    const view = UriUtils.toUri("pli-zowe-copybook:/DEV/APP.PLI/ADDLEFT.pli");
+    expect(config.getProcessGroupConfigFromLib(view)).toBeDefined();
+    expect(config.isLibFileCandidate(view)).toBe(
+      config.isLibFileCandidate(view.with({ scheme: "zowe-ds" })),
+    );
+    expect(config.isLibFileCandidate(view)).toBe(true);
+  });
+
   test("matches library under workspace-relative lib directory", async () => {
     const pluginConfig = await setupConfig(["cpy"]);
     const testUri = UriUtils.toUri("/workspace/cpy/a.pli");

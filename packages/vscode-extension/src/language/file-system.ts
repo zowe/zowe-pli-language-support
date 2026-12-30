@@ -45,6 +45,19 @@ export class VSCodeFileSystemProvider implements FileSystemProvider {
     }
   }
 
+  async readDataset(uri: URI) {
+    try {
+      const file = await sendRequest(
+        this._connection,
+        Messages.ReadDataset,
+        uri.toString(),
+      );
+      return file ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   async readDir(uri: URI): Promise<[string, FileType][]> {
     const result = await sendRequest(
       this._connection,

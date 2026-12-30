@@ -19,6 +19,10 @@ export namespace Messages {
   export const ReadFile = createRequestType<string, string | undefined>(
     "fs/readFile",
   );
+  export const ReadDataset = createRequestType<
+    string,
+    { uri: string; text: string; ebcdic: boolean } | undefined
+  >("fs/readDataset");
   export const WriteFile = createRequestType<[string, string], void>(
     "fs/writeFile",
   );

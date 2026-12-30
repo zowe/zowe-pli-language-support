@@ -68,8 +68,8 @@ async function startLanguageClient(
     registerProgressReporter(client),
     watchPluginSettings(client),
   );
-  registerFileSystemProvider(client);
   context.subscriptions.push(
+    registerFileSystemProvider(client),
     registerConfigLoader(client, context),
     registerProgressReporter(client),
     registerCustomDecorators(client, settings),

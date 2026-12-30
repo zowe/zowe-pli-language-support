@@ -173,9 +173,9 @@ async function startLanguageClient(
   );
 
   // Register custom connection message handlers.
-  registerFileSystemProvider(client);
   context.subscriptions.push(
     client,
+    registerFileSystemProvider(client),
     registerConfigLoader(client, context),
     registerProgressReporter(client),
     registerCustomDecorators(client, settings),

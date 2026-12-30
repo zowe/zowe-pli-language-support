@@ -17,6 +17,7 @@ import { BaseLanguageClient } from "vscode-languageclient";
 import { isVirtualFile, PluginConfiguration, UriUtils } from "pli-language";
 import { locateWorkspaceFolder } from "../extension/config-loader";
 import { identifyFile } from "../extension/document-identification";
+import { datasetViewScheme } from "../extension/dataset-text";
 import {
   applyUserPluginConfig,
   programKeyForDocument,
@@ -41,7 +42,10 @@ export async function handleMissingConfig(
     return;
   }
   const document = textEditor.document;
-  if (isVirtualFile(document.uri.toString())) {
+  if (
+    document.uri.scheme === datasetViewScheme ||
+    isVirtualFile(document.uri.toString())
+  ) {
     // No meaningful entry-point path (untitled, git diffs, generated views).
     return;
   }
@@ -129,7 +133,11 @@ async function handleConfigOutsideWorkspace(
 ): Promise<void> {
   // Only the server knows if a glob already covers this file.
   const identity = await identifyFile(document, client);
-  if (!identity || identity.programMatch !== "none") {
+  if (
+    !identity ||
+    identity.programMatch !== "none" ||
+    identity.ibm1047 !== undefined
+  ) {
     return;
   }
 

@@ -10,7 +10,7 @@
  *
  */
 
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import * as api from "preprocessor-api";
 import { PreprocessorContext } from "../../src/preprocessor/preprocessor-context";
 import {
@@ -26,6 +26,7 @@ import { UriUtils } from "../../src/utils/uri";
 import { Severity } from "../../src/language-server/types";
 import { VirtualFileSystemProvider } from "../../src/workspace/file-system-provider";
 import { makeProcessGroup, makeProgramConfig } from "../config-fixtures";
+import { deserializeProcessGroup } from "../../src/workspace/plugin-configuration-provider";
 
 const uri = UriUtils.toUri("memory:///context-test.pli");
 
@@ -228,6 +229,51 @@ describe("PreprocessorContext.pushDiagnostic", () => {
 });
 
 describe("PreprocessorContext.resolveInclude", () => {
+  test.each([undefined, "IBM-1047", "ibm1047", "UTF-8"])(
+    "keeps the editor URI and the parsed include text together for encoding %s",
+    async (encoding) => {
+      const lib = "zowe-ds:/DEV/APP.PLI";
+      const source = UriUtils.toUri(lib + "/ADDLEFT.pli");
+      const view = source.with({ scheme: "pli-zowe-copybook" });
+      const readDataset = vi.fn(async () => ({
+        uri: view.toString(),
+        text: " DCL DECODED FIXED;",
+      }));
+      const fs = Object.assign(new VirtualFileSystemProvider(true), {
+        readDataset,
+      });
+      await fs.writeFile(source, " DCL NATIVE FIXED;");
+      const workspace = createTestWorkspace(fs);
+      await workspace.config.init(workspaceUri);
+      await workspace.config.setProcessGroupConfigs([
+        deserializeProcessGroup({
+          name: "batch",
+          libs: [lib],
+          "include-extensions": [".pli"],
+          "copybook-file-encoding": encoding,
+        }),
+      ]);
+      workspace.config.setProgramConfigs(workspaceUri, [
+        makeProgramConfig({ program: "*.pli", pgroup: "batch" }),
+      ]);
+      const unit = await createCompilationUnit(mainUri, workspace);
+      const context = new PreprocessorContext(
+        mainUri,
+        "EXEC SQL INCLUDE ADDLEFT;",
+        unit,
+      );
+      const nested = await context.resolveInclude("ADDLEFT");
+      const native = encoding === "UTF-8";
+      expect(readDataset).toHaveBeenCalledTimes(native ? 0 : 1);
+      expect(nested?.text).toBe(
+        native ? " DCL NATIVE FIXED;" : " DCL DECODED FIXED;",
+      );
+      expect(nested?.documentUri).toBe((native ? source : view).toString());
+      const [attempt] = context.getIncludeAttempts();
+      expect(attempt.document?.uri).toBe(nested?.documentUri);
+    },
+  );
+
   test("an unresolvable include (no process group/program config) returns undefined and a diagnostic, rather than throwing", async () => {
     const context = await createContext("EXEC SQL INCLUDE MISSING;");
     const included = await context.resolveInclude("MISSING");

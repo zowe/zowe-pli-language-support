@@ -38,7 +38,7 @@ import {
   ProgramRecord,
 } from "../config/schema";
 import { isBoolean, isNumber, isStringArray } from "../utils/types";
-import { URI, UriUtils } from "../utils/uri";
+import { toDatasetSource, URI, UriUtils } from "../utils/uri";
 import { FileSystemProvider } from "./file-system-provider";
 import { DEFAULT_INSTRUCTION_LIMIT } from "../preprocessor/instruction-interpreter";
 import { PluginConfiguration } from "../language-server/constants";
@@ -91,6 +91,7 @@ interface SerializedProcessGroup {
   "compiler-options"?: string[];
   libs?: string[];
   "include-extensions"?: string[];
+  "copybook-file-encoding"?: string;
   "member-name-validation"?: boolean;
   "lsp-options"?: {
     "check-margins"?: boolean;
@@ -111,6 +112,7 @@ export function deserializeProcessGroup(
 ): ProcessGroup {
   const compilerOptions = obj["compiler-options"] || [];
   const includeExtensions = obj["include-extensions"] || [];
+  const encoding = obj["copybook-file-encoding"];
   const libs = obj.libs || [];
   const lspOptions = obj["lsp-options"] || {};
   const checkMargins = lspOptions["check-margins"] ?? false;
@@ -123,6 +125,8 @@ export function deserializeProcessGroup(
       : []
     ).map(plainItem),
     libs: (isStringArray(libs) ? libs : []).map(plainItem),
+    copybookFileEncoding:
+      typeof encoding === "string" ? plainItem(encoding) : undefined,
     includeExtensions: (isStringArray(includeExtensions)
       ? includeExtensions
       : []
@@ -384,7 +388,7 @@ export class PluginConfigurationProvider {
     if (matchers.size === 0) {
       return false;
     }
-    const filePath = uri
+    const filePath = toDatasetSource(uri)
       .toString(true)
       .replace(/[\\/]+$/, "")
       .toLowerCase();
@@ -1322,7 +1326,30 @@ export class PluginConfigurationProvider {
    * @returns First process group config that includes a matching lib path, or undefined if not found
    */
   public getProcessGroupConfigFromLib(libUri: URI): GroupRecord | undefined {
+    libUri = toDatasetSource(libUri);
     const dirUri = UriUtils.dirname(libUri);
+    if (libUri.scheme === "zowe-ds") {
+      // Direct opens may use either /profile/DSN/member or /profile/DSN(member).
+      // Never match a local folder or another profile by basename alone.
+      const member = DATASET_MEMBER_FILE_REGEX.exec(UriUtils.basename(libUri));
+      const dataset = member ? UriUtils.joinPath(dirUri, member[1]) : dirUri;
+      const profile = UriUtils.dirname(dataset).path;
+      const name = UriUtils.basename(dataset).toUpperCase();
+      for (const group of this.processGroupConfigs.values()) {
+        for (const lib of group.computedLibs) {
+          const base = resolveLibUri(lib.path, this.workspaceUri);
+          if (
+            base?.scheme === "zowe-ds" &&
+            base.authority === dataset.authority &&
+            UriUtils.dirname(base).path === profile &&
+            UriUtils.basename(base).toUpperCase() === name
+          ) {
+            return group;
+          }
+        }
+      }
+      return undefined;
+    }
     const dirname = UriUtils.basename(dirUri);
     const absolutePathLib = UriUtils.toFilePath(dirUri);
     const fileName = UriUtils.basename(libUri).toLowerCase();

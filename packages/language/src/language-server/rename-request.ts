@@ -19,7 +19,7 @@ import {
   getTokenAt,
 } from "../linking/resolver";
 import { getNameToken } from "../linking/tokens";
-import { URI } from "../utils/uri";
+import { DatasetViewUriSchema, URI, UriUtils } from "../utils/uri";
 import { CompilationUnit } from "../workspace/compilation-unit";
 import { BuiltinsUriSchema } from "../workspace/builtins-constants";
 
@@ -30,7 +30,9 @@ export type RenameResult =
   /** The symbol's declaration only exists in preprocessor-generated text - renaming it is impossible. */
   | { kind: "generated"; name: string }
   /** The symbol is a built-in and cannot be renamed. */
-  | { kind: "builtin"; name: string };
+  | { kind: "builtin"; name: string }
+  /** The symbol occurs in the read-only decoded view of a Zowe member. */
+  | { kind: "readonly"; name: string };
 
 export function renameRequest(
   unit: CompilationUnit,
@@ -54,5 +56,13 @@ export function renameRequest(
   // Locations of `synthetic` usage tokens are already suppressed by
   // `getElementReferenceLocations`, so the edit set only touches real source text.
   const references = getElementReferenceLocations(unit, element);
+  // Renaming only the writable files would leave them out of sync with the member.
+  if (
+    references.some(
+      (ref) => UriUtils.toUri(ref.uri).scheme === DatasetViewUriSchema,
+    )
+  ) {
+    return { kind: "readonly", name: nameToken?.image ?? token.image };
+  }
   return { kind: "edits", changes: groupBy(references, (ref) => ref.uri) };
 }
