@@ -10,12 +10,14 @@
  *
  */
 
+import { TextDocument } from "vscode-languageserver-textdocument";
 import { resolveLibFileUri } from "../config/path-resolver";
 import {
   isLibsDir,
   LibsDDEntry,
   LibsDirEntry,
   ProcessGroup,
+  usesIbm1047,
 } from "../config/schema";
 import { Diagnostic, diagnosticFromCode } from "../language-server/types";
 import { Token } from "../parser/tokens";
@@ -252,7 +254,7 @@ function buildDatasetMemberUri(
 
 /**
  * Looks for `query` as a data-set member inside a directory lib's
- * `datasetMembers` index. Resolution order in {@link resolveIncludeFileUri}
+ * `datasetMembers` index. Resolution order in {@link resolveIncludeFile}
  * runs this *before* the file lookup so `cpy/A.B.C(member)` wins over
  * `cpy/member.pli` when both exist.
  */
@@ -362,10 +364,10 @@ function tryResolveSqlBuiltin(item: IncludeItem): URI | undefined {
  * group libs. Iterates the group's pre-computed (and pre-sorted) lib list
  * and dispatches each entry to one of the `tryResolve*` helpers.
  */
-export async function resolveIncludeFileUri(
+export async function resolveIncludeFile(
   item: IncludeItem,
   context: IncludeResolverContext,
-): Promise<URI | undefined> {
+): Promise<{ uri: URI; document?: TextDocument } | undefined> {
   if (!context.entryUri || (!isFileIncludeItem(item) && !item.memberName)) {
     return undefined;
   }
@@ -449,5 +451,19 @@ export async function resolveIncludeFileUri(
     );
   }
 
-  return libMatch ?? tryResolveSqlBuiltin(item);
+  const uri = libMatch ?? tryResolveSqlBuiltin(item);
+  if (!uri) return undefined;
+
+  // Both preprocessors must record the same URI that the editor will open.
+  // Only Zowe needs a read to distinguish native text from a decoded view.
+  const fs = workspaceCtx.fs;
+  if (uri.scheme === "zowe-ds" && usesIbm1047(pgroup) && fs.readDataset) {
+    const file = await fs.readDataset(uri);
+    if (!file) return undefined;
+    return {
+      uri: UriUtils.toUri(file.uri),
+      document: TextDocument.create(file.uri, "pli", 0, file.text),
+    };
+  }
+  return { uri };
 }

@@ -29,6 +29,8 @@ export const enum FileType {
 
 export interface FileSystemProvider {
   readFile(uri: URI): Promise<string | undefined>;
+  /** A raw Zowe member can require a different editor URI for its decoded text. */
+  readDataset?(uri: URI): Promise<{ uri: string; text: string } | undefined>;
   /**
    * Reads the contents of a directory.
    * The result is an array of [name, FileType] tuples.

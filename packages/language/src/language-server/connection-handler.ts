@@ -65,7 +65,7 @@ import {
   Messages,
 } from "../utils/messages";
 import { configCompletionRequest } from "./completion/completion-plugin-configuration";
-import { JsonItemMeta } from "../config/schema";
+import { JsonItemMeta, usesIbm1047 } from "../config/schema";
 import { assertType } from "../preprocessor/util";
 import { LongRunningOperationImpl } from "../utils/promises";
 export { PluginConfiguration, Commands } from "./constants";
@@ -415,6 +415,11 @@ export function startLanguageServer(
             LSPErrorCodes.RequestFailed,
             `Cannot rename '${renameResult.name}': the symbol is a built-in and cannot be renamed.`,
           );
+        } else if (renameResult.kind === "readonly") {
+          return new ResponseError(
+            LSPErrorCodes.RequestFailed,
+            `Cannot rename '${renameResult.name}': the symbol is used in a Zowe data set member that is decoded from IBM-1047 and read-only.`,
+          );
         }
         const changes: Record<string, TextEdit[]> = {};
         for (const [key, locations] of Object.entries(renameResult.changes)) {
@@ -481,16 +486,29 @@ export function startLanguageServer(
   onRequest(
     connection,
     Messages.ExistingFile,
-    (uriString: string): Messages.FileIdentification => {
+    async (uriString: string): Promise<Messages.FileIdentification> => {
+      // Files restored at startup are identified before the configuration is loaded.
+      await compilationUnitHandler.ready;
       const uri = UriUtils.toUri(uriString);
       const context = compilationUnitHandler.getWorkspaceFolderOf(uri);
       if (!context) {
         return { existing: false, programMatch: "none" };
       }
-      return {
+      const identity: Messages.FileIdentification = {
         existing: context.getCompilationUnit(uri) !== undefined,
         programMatch: context.config.classifyProgramMatch(uri),
       };
+      if (uri.scheme === "zowe-ds") {
+        // Zowe URIs live outside the workspace folder that configured the library.
+        for (const workspace of compilationUnitHandler.getAllWorkspaceFolders()) {
+          const group = workspace.config.getProcessGroupConfigFromLib(uri);
+          if (group) {
+            identity.ibm1047 = usesIbm1047(group);
+            break;
+          }
+        }
+      }
+      return identity;
     },
   );
 

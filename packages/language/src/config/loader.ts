@@ -241,6 +241,12 @@ function readProcessGroup(
     [...path, "include-extensions"],
     uri,
   );
+  const copybookFileEncoding = readStringField(
+    node,
+    "copybook-file-encoding",
+    [...path, "copybook-file-encoding"],
+    uri,
+  );
   const memberNameValidation = readBooleanField(
     node,
     "member-name-validation",
@@ -282,6 +288,7 @@ function readProcessGroup(
     compilerOptions,
     libs,
     includeExtensions,
+    copybookFileEncoding,
     lspOptions: {
       checkMargins,
       instructionCounterLimit,

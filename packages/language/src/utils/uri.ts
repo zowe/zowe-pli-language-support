@@ -20,6 +20,19 @@ export { URI };
  */
 export const PreprocessedTextUriSchema = "pli-preprocessed";
 
+/**
+ * URI scheme of the client-side read-only documents that show the decoded text
+ * of a `zowe-ds` member. Only the scheme differs from the member's own URI.
+ */
+export const DatasetViewUriSchema = "pli-zowe-copybook";
+
+/** Maps a decoded view to the `zowe-ds` member it shows. Other URIs pass through. */
+export function toDatasetSource(uri: URI): URI {
+  return uri.scheme === DatasetViewUriSchema
+    ? uri.with({ scheme: "zowe-ds" })
+    : uri;
+}
+
 /** Matches Windows absolute paths: letter + colon + slash, e.g. C:\ or D:/ */
 const WINDOWS_DRIVE_REGEX = /^[a-zA-Z]:[\\\/]/;
 /** Matches URI scheme prefixes, e.g. file:, memory:, https: */

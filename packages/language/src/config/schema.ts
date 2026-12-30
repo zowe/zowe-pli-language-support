@@ -75,6 +75,7 @@ export interface ProcessGroup {
   compilerOptions: JsonItem<string>[];
   libs: JsonItem<string>[];
   includeExtensions: JsonItem<string>[];
+  copybookFileEncoding?: JsonItem<string>;
 
   lspOptions: {
     checkMargins: JsonItem<boolean>;
@@ -88,6 +89,11 @@ export interface ProcessGroup {
    * with a letter, containing only A-Z, 0-9, @, #, _, and $ (case-insensitive).
    */
   memberNameValidation?: JsonItem<boolean>;
+}
+
+/** Zowe may return raw host bytes or already translated UTF-8 for the same library. */
+export function usesIbm1047(group: ProcessGroup): boolean {
+  return /^IBM-?1047$/i.test(group.copybookFileEncoding?.value ?? "IBM-1047");
 }
 
 /**

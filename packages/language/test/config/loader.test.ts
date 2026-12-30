@@ -81,7 +81,7 @@ describe("Loader entry-path navigation", () => {
     const text = `{
       "pli.proc_grps": {
         "pgroups": [
-          { "name": "default", "libs": ["cpy"] }
+          { "name": "default", "libs": ["cpy"], "copybook-file-encoding": "IBM-1047" }
         ]
       }
     }`;
@@ -93,6 +93,7 @@ describe("Loader entry-path navigation", () => {
     expect(result.config!).toHaveLength(1);
     expect(result.config![0].name.value).toBe("default");
     expect(result.config![0].libs[0].value).toBe("cpy");
+    expect(result.config![0].copybookFileEncoding?.value).toBe("IBM-1047");
   });
 
   test("legacy mode without entry still parses from root", () => {

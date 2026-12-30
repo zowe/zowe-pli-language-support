@@ -15,7 +15,7 @@ import { CancellationToken } from "vscode-languageserver";
 import {
   FileIncludeItem,
   IncludeResolverContext,
-  resolveIncludeFileUri,
+  resolveIncludeFile,
 } from "./include-resolver";
 import { TextDocuments } from "../language-server/text-documents";
 import {
@@ -295,7 +295,8 @@ export class PreprocessorContext implements api.PreprocessorContext {
       entryUri: this.unit.uri,
       diagnostics: this.diagnosticsList,
     };
-    const uri = await resolveIncludeFileUri(item, resolverContext);
+    const file = await resolveIncludeFile(item, resolverContext);
+    const uri = file?.uri;
     // Refuse recursive includes, which would recurse without bound. Deliberately checks
     // the *ancestor chain*, not a global visited set - including the same file twice as
     // siblings is legal. Mirrors the macro `%INCLUDE` path's diagnostic.
@@ -312,7 +313,7 @@ export class PreprocessorContext implements api.PreprocessorContext {
       this.pushUnresolvedIncludeDiagnostic(name, nameRange ?? statementRange);
       return undefined;
     }
-    const document = await TextDocuments.get(resolvedUri);
+    const document = file?.document ?? (await TextDocuments.get(resolvedUri));
     const rawText = document?.getText() ?? "";
     const nested = new PreprocessorContext(
       resolvedUri,

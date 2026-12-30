@@ -91,6 +91,14 @@ export namespace Messages {
   export const OnDidChangePluginConfigSettingsNotification =
     createNotificationType<void>("workspace/didChangePluginConfig");
 
+  /**
+   * Notification sent to the client after the plugin configuration was reloaded,
+   * so that answers derived from it (see {@link ExistingFile}) can be refreshed.
+   */
+  export const PluginConfigReloaded = createNotificationType<void>(
+    "pli/pluginConfigReloaded",
+  );
+
   /** How a file matches `pgm_conf.json` program entries. */
   export type ProgramConfigMatchKind = "exact" | "glob" | "none";
 
@@ -100,6 +108,8 @@ export namespace Messages {
     existing: boolean;
     /** How the file matches configured program entries. */
     programMatch: ProgramConfigMatchKind;
+    /** A directly opened Zowe member belongs to an IBM-1047 library. */
+    ibm1047?: boolean;
   }
 
   /** Identifies whether/how a file relates to the PL/I workspace. */

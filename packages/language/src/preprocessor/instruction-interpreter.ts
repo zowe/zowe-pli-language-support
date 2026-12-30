@@ -45,7 +45,7 @@ import {
   IncludeItem,
   isFileIncludeItem,
   isMemberIncludeItem,
-  resolveIncludeFileUri,
+  resolveIncludeFile,
 } from "./include-resolver";
 import { CompilerOptionResult } from "./compiler-options/options";
 import { CompilerOptions as MacroCompilerOptions } from "./compiler-options/options-macro";
@@ -2519,7 +2519,7 @@ async function runInclude(
   item: IncludeItem,
   context: InterpreterContext,
 ): Promise<string | null> {
-  const uri = await resolveIncludeFileUri(item, context);
+  const file = await resolveIncludeFile(item, context);
 
   function failToResolve(error?: any): void {
     if (error) {
@@ -2560,11 +2560,12 @@ async function runInclude(
     context.diagnostics.push(diagnostic);
   }
 
-  if (!uri) {
+  if (!file) {
     failToResolve();
     return null;
   }
 
+  const { uri } = file;
   if (item.idempotent && context.xIncludes.has(uri.toString())) {
     // Do nothing
     // TODO: Display a warning?
@@ -2579,7 +2580,7 @@ async function runInclude(
   }
 
   try {
-    const document = await TextDocuments.get(uri);
+    const document = file.document ?? (await TextDocuments.get(uri));
 
     if (!document) {
       throw new Error("Document not found after URI resolution.");

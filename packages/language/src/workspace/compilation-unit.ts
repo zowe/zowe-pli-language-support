@@ -12,9 +12,11 @@
 
 import { Program, SyntaxKind } from "../syntax-tree/ast.js";
 import {
+  DatasetViewUriSchema,
   isVirtualFile,
   URI,
   PreprocessedTextUriSchema,
+  toDatasetSource,
   UriUtils,
 } from "../utils/uri.js";
 import {
@@ -34,6 +36,7 @@ import {
   parse,
   tokenize,
 } from "./lifecycle.js";
+import { Messages, sendNotification } from "../utils/messages.js";
 import { skippedCode } from "../language-server/skipped-code.js";
 import { marginIndicator } from "../language-server/margin-indicator.js";
 import { notifyPreprocessedText } from "../language-server/preprocessed-text.js";
@@ -505,7 +508,12 @@ export class CompilationUnitHandler {
   }
 
   getWorkspaceFolderOf(uri: string | URI): WorkspaceContext | undefined {
-    const workspace = this.workspaceFolderTree.getWorkspaceFolderOf(uri);
+    // A decoded view belongs to the same folder as the member it shows.
+    const workspace = this.workspaceFolderTree.getWorkspaceFolderOf(
+      uri.toString().startsWith(`${DatasetViewUriSchema}:`)
+        ? toDatasetSource(UriUtils.toUri(uri))
+        : uri,
+    );
     if (!workspace) {
       return this.fallbackWorkspace;
     }
@@ -565,6 +573,23 @@ export class CompilationUnitHandler {
     return context.deleteCompilationUnit(uri);
   }
 
+  /**
+   * An include that needed decoding is recorded under the URI of its view, while
+   * edits arrive with the URI of the `zowe-ds` member itself.
+   */
+  private getUnitOfDecodedView(
+    context: WorkspaceContext,
+    uri: URI,
+  ): CompilationUnit | undefined {
+    if (uri.scheme !== "zowe-ds") {
+      return undefined;
+    }
+    const unit = context.getCompilationUnit(
+      uri.with({ scheme: DatasetViewUriSchema }),
+    );
+    return unit && EditorDocuments.has(unit.uri) ? unit : undefined;
+  }
+
   async updateUri(uri: URI): Promise<void> {
     await this.globalMutex.run(async () => {
       await this.ready;
@@ -572,26 +597,35 @@ export class CompilationUnitHandler {
       if (!context) {
         return;
       }
-      const unit = await context.getOrCreateCompilationUnit(uri);
-      if (!unit) {
-        // standalone library files do not synthesize new compilation units
+      const including = this.getUnitOfDecodedView(context, uri);
+      if (including) {
+        this.runUnit(including);
+      }
+      const unit = including
+        ? context.getCompilationUnit(uri)
+        : await context.getOrCreateCompilationUnit(uri);
+      // standalone library files do not synthesize new compilation units
+      if (unit && unit !== including) {
+        this.runUnit(unit);
+      }
+    });
+  }
+
+  private runUnit(unit: CompilationUnit): void {
+    // We do not await the compilation unit mutex operation here
+    // This ensures that we exit the global mutex as soon as possible.
+    // That way, we allow subsequent updates cancel the previous requests
+    // While ensuring that only one update runs at a time for a specific compilation unit
+    // And also ensuring that the LSP requests wait for the compilation unit to be available
+    unit.mutex.run(async (cancellationToken) => {
+      const document = await EditorDocuments.get(unit.uri);
+      if (!document) {
         return;
       }
-      // We do not await the compilation unit mutex operation here
-      // This ensures that we exit the global mutex as soon as possible.
-      // That way, we allow subsequent updates cancel the previous requests
-      // While ensuring that only one update runs at a time for a specific compilation unit
-      // And also ensuring that the LSP requests wait for the compilation unit to be available
-      unit.mutex.run(async (cancellationToken) => {
-        const document = await EditorDocuments.get(unit.uri);
-        if (!document) {
-          return;
-        }
-        await this.process(unit, document, this.connection, cancellationToken);
-        // TODO: Wagner Laranjeiras -> includeCache based on changes of a specific file.
-        unit.services.includeCache.clear();
-        unit.requestCaches.revalidateAll({ connection: this.connection, unit });
-      });
+      await this.process(unit, document, this.connection, cancellationToken);
+      // TODO: Wagner Laranjeiras -> includeCache based on changes of a specific file.
+      unit.services.includeCache.clear();
+      unit.requestCaches.revalidateAll({ connection: this.connection, unit });
     });
   }
 
@@ -751,7 +785,13 @@ export class CompilationUnitHandler {
           changeLoop: for (const change of changes) {
             for (const file of compilationUnit.services.files.keys()) {
               // Either equal (i.e. file has changed) or the changed dir is a parent of the file
-              if (UriUtils.contains(change.uri, file)) {
+              // Decoded views change together with the member they show
+              if (
+                UriUtils.contains(
+                  change.uri,
+                  toDatasetSource(UriUtils.toUri(file)),
+                )
+              ) {
                 compilationUnits.add(compilationUnit);
                 break changeLoop;
               }
@@ -797,6 +837,7 @@ export async function pluginConfigChanged(
 
   // refresh semantic tokens so syntax coloring updates immediately
   connection.languages.semanticTokens.refresh();
+  sendNotification(connection, Messages.PluginConfigReloaded, undefined);
 }
 
 // A structural change to a lib folder (a file/dir created or deleted inside a lib) invalidates the
