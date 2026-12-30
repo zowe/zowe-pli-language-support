@@ -90,6 +90,8 @@ The `proc_grps.json` file is formatted as an array of JSON elements, with one JS
     - Include members by adding ddnames, such as adding `mylibs/a.b.c`, where `a.b.c(member)` is a file in the `mylibs` folder.
 - (Optional) **"include-extensions":** (array)  
     - Specify file extensions that you use for the include files in programs linked with this processor groups.
+- (Optional) **"copybook-file-encoding"** (string)
+    - For `zowe-ds` libraries, the default `IBM-1047` (also `IBM1047`) decodes raw EBCDIC members and opens them in a read-only PL/I editor. Binary members without record delimiters are split into 80-byte records. Members that Zowe already translated to text open in the native editor. Set `UTF-8` to skip decoding. Local includes are unaffected.
 - (Optional) **"compiler-options":** (array)  
     - Specify compiler directives that you want to apply to the programs linked with this processor group. 
 
